@@ -1,0 +1,209 @@
+/* ---------- Limitless ideas: four story cards that settle into a row ---------- */
+
+.ideas {
+  --edge: 24px;
+  --gap: 18px;
+  /* One card per screen on phones, as large as fits between the heading and the text. */
+  --card: min(76vw, calc((100svh - 284px) * 0.75));
+  margin-top: 40px;
+}
+
+.ideas--moving {
+  height: 200svh;
+}
+
+.ideas__stage {
+  display: flex;
+  flex-direction: column;
+}
+
+.ideas--moving .ideas__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  /* Loose cards reach past the screen edge. */
+  overflow: hidden;
+  padding: 88px 0 20px;
+}
+
+.ideas__head {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 24px;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 var(--edge);
+}
+
+.ideas__head h3 {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: var(--weight-display);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.ideas__head p {
+  margin: 0;
+  color: hsl(var(--foreground) / 0.62);
+  font-size: 0.88rem;
+}
+
+.ideas__row {
+  display: flex;
+  gap: var(--gap);
+  margin: 0;
+  padding: 20px var(--edge) 8px;
+  list-style: none;
+}
+
+.ideas--moving .ideas__row {
+  flex: 1;
+  align-items: center;
+  /* The row takes sideways swipes itself and leaves up and down to the page. */
+  touch-action: pan-y;
+  will-change: transform;
+}
+
+.ideas__row > li {
+  position: relative;
+  flex: 0 0 var(--card);
+}
+
+/* Each loose card keeps its own layer, so turning it does not redraw photo and shadow. */
+.ideas--moving .ideas__row > li {
+  will-change: transform;
+}
+
+/* Reduced motion: a plain row to swipe through. */
+.ideas:not(.ideas--moving) .ideas__row {
+  overflow-x: auto;
+  scroll-padding-inline: var(--edge);
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+
+.ideas:not(.ideas--moving) .ideas__row > li {
+  scroll-snap-align: start;
+}
+
+.story-card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.story-card__frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: hsl(var(--muted));
+  box-shadow: 0 18px 40px rgb(30 70 110 / 0.16), 0 2px 8px rgb(0 0 0 / 0.05);
+}
+
+.dark .story-card__frame {
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.45);
+}
+
+.story-card__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.story-card:hover .story-card__frame img {
+  transform: scale(1.04);
+}
+
+/* The same round badge the project videos use, so "this opens" looks alike everywhere. */
+.story-card__expand.glass-icon-button {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: #fff;
+  pointer-events: none;
+}
+
+.story-card__expand.glass-icon-button svg {
+  width: 16px;
+  height: 16px;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.4));
+}
+
+.story-card__text {
+  display: block;
+}
+
+.story-card__name {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: var(--weight-text);
+  line-height: 1.2;
+}
+
+.story-card__numeral {
+  color: hsl(var(--accent-foreground));
+  font-size: 1rem;
+}
+
+.story-card__teaser {
+  display: block;
+  min-height: 3em;
+  margin-top: 5px;
+  color: hsl(var(--foreground) / 0.68);
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.story-card:focus-visible {
+  outline: 2px solid hsl(var(--accent-foreground));
+  outline-offset: 6px;
+}
+
+@media (min-width: 768px) {
+  .ideas {
+    --edge: 48px;
+    --gap: 24px;
+    /* The dock covers the bottom 130px of the screen from this width on. */
+    --card: min(44vw, calc((100svh - 400px) * 0.75));
+  }
+
+  .ideas--moving .ideas__stage {
+    padding-bottom: 132px;
+  }
+}
+
+/* All four side by side, across the full width or as tall as the screen allows. */
+@media (min-width: 1024px) {
+  .ideas {
+    --card: min(calc((min(100vw, 1440px) - 2 * var(--edge) - 3 * var(--gap)) / 4), max(200px, calc((100svh - 392px) * 0.75)));
+  }
+
+  .ideas__row {
+    justify-content: center;
+  }
+
+  .ideas__head {
+    max-width: calc(4 * var(--card) + 3 * var(--gap) + 2 * var(--edge));
+  }
+}

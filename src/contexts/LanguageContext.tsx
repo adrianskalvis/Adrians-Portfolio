@@ -29,9 +29,9 @@ const translations: Translations = {
     ru: ["Техник-программист", "Веб-разработчик", "Младший full-stack разработчик"],
   },
   "hero.value": {
-    en: "Picture it first. The rest is patience.",
-    lv: "Vispirms to iztēlojies. Pārējais ir pacietība.",
-    ru: "Сначала представь это. Остальное дело терпения.",
+    en: "Anything is possible, most of it just takes longer than you think.",
+    lv: "Viss ir iespējams, vienkārši lielākā daļa prasa vairāk laika, nekā šķiet.",
+    ru: "Возможно всё, просто почти на всё уходит больше времени, чем кажется.",
   },
   "hero.viewProjects": { en: "View Projects", lv: "Skatīt projektus", ru: "Смотреть проекты" },
   "hero.scrollPrompt": { en: "Scroll to explore", lv: "Ritini, lai apskatītu", ru: "Листайте дальше" },
@@ -190,16 +190,16 @@ const translations: Translations = {
   },
 
   "projects.swipeagamiDesc": {
-    en: "Origami you learn by swiping, one fold per screen. The idea came to me on a bus while folding a gum wrapper, and I wanted a simple way for anyone to learn.",
-    lv: "Origami, ko apgūst, pārvelkot ekrānu: viens locījums vienā solī. Ideja radās autobusā, locot košļājamās gumijas papīriņu, un es gribēju vienkāršu veidu, kā mācīties ikvienam.",
-    ru: "Оригами, которое изучаешь свайпами: один сгиб на экран. Идея пришла мне в автобусе, когда я складывал обёртку от жвачки, и я хотел сделать простой способ учиться для всех.",
+    en: "An app that teaches origami one swipe at a time, which I came up with on a bus while trying to fold a swan out of a gum wrapper.",
+    lv: "Lietotne, kas māca origami pa vienam solim, un ideja par to radās autobusā, kad no košļenes papīriņa mēģināju uzlocīt gulbi.",
+    ru: "Приложение, которое учит оригами шаг за шагом, а придумал я его в автобусе, пока пытался сложить лебедя из обёртки от жвачки.",
   },
   "projects.blog": { en: "Windows 95 Blog", lv: "Windows 95 emuārs", ru: "Блог Windows 95" },
   "projects.viewBlog": { en: "Visit blog", lv: "Apmeklēt emuāru", ru: "Открыть блог" },
   "projects.blogDesc": {
-    en: "A blog with a Windows 95-inspired interface. Retro windows, a music player and Minesweeper turn browsing posts into a small desktop experience.",
-    lv: "Emuārs ar Windows 95 iedvesmotu saskarni. Retro logi, mūzikas atskaņotājs un Minesweeper pārvērš ierakstu lasīšanu nelielā darbvirsmas pieredzē.",
-    ru: "Блог с интерфейсом в духе Windows 95. Ретроокна, музыкальный плеер и «Сапёр» превращают чтение записей в небольшой рабочий стол.",
+    en: "A blog that was supposed to look like Y2K and somehow turned into Windows 95, with its own music player and Minesweeper.",
+    lv: "Emuārs, kuram bija jāizskatās pēc Y2K, bet kaut kā sanāca Windows 95 ar savu mūzikas atskaņotāju un Minesweeper.",
+    ru: "Блог, который должен был быть в стиле Y2K, но почему-то превратился в Windows 95 со своим плеером и «Сапёром».",
   },
   "projects.blogChallenge": {
     en: "Keep posts easy to browse within a playful retro interface.",
@@ -234,9 +234,9 @@ const translations: Translations = {
 
   // Portfolio additions
   "projects.kiberdrossDesc": {
-    en: "A cybersecurity learning platform for people in Latvia. Interactive lessons and practical scenarios help users recognize online threats and practise safer decisions.",
-    lv: "Kiberdrošības mācību platforma Latvijas iedzīvotājiem. Interaktīvas nodarbības un praktiski scenāriji palīdz atpazīt draudus internetā un mācīties pieņemt drošākus lēmumus.",
-    ru: "Обучающая платформа по кибербезопасности для жителей Латвии. Интерактивные уроки и практические сценарии помогают распознавать угрозы в интернете и учиться принимать безопасные решения.",
+    en: "A place where people in Latvia can practise spotting online scams, which we started as a student company and took all the way to the TechTrack stage.",
+    lv: "Vieta, kur cilvēki Latvijā var trenēties atpazīt krāpšanu internetā, ko sākām kā mācību uzņēmumu un aizvedām līdz TechTrack skatuvei.",
+    ru: "Место, где люди в Латвии учатся распознавать мошенников в интернете, которое мы начали как учебную компанию и довели до сцены TechTrack.",
   },
   "projects.viewSite": { en: "Visit site", lv: "Apmeklēt vietni", ru: "Открыть сайт" },
   "projects.viewPreview": { en: "View preview", lv: "Skatīt priekšskatījumu", ru: "Смотреть превью" },
@@ -264,15 +264,12 @@ const translations: Translations = {
 
   // Stories
   "stories.heading": { en: "Limitless ideas", lv: "Neierobežotas idejas", ru: "Безграничные идеи" },
-  "stories.hint": { en: "Four short stories. Tap one.", lv: "Četri īsi stāsti. Pieskaries kādam.", ru: "Четыре короткие истории. Выберите любую." },
-  "stories.open": { en: "Open the story", lv: "Atvērt stāstu", ru: "Открыть историю" },
+  "stories.hint": { en: "Tap a card to open its story", lv: "Pieskaries kartītei, lai atvērtu stāstu", ru: "Нажмите на карточку, чтобы открыть историю" },
   "stories.openProject": { en: "Watch and read the story", lv: "Skatīties un lasīt stāstu", ru: "Смотреть и читать историю" },
   "stories.close": { en: "Close story", lv: "Aizvērt stāstu", ru: "Закрыть историю" },
   "stories.next": { en: "Next page", lv: "Nākamā lapa", ru: "Следующая страница" },
   "stories.previous": { en: "Previous page", lv: "Iepriekšējā lapa", ru: "Предыдущая страница" },
   "stories.playFilm": { en: "Play the film", lv: "Atskaņot filmu", ru: "Смотреть фильм" },
-  "stories.roll": { en: "Roll it", lv: "Met kauliņu", ru: "Бросить кубик" },
-  "stories.rolledSix": { en: "Six. Again?", lv: "Seši. Vēlreiz?", ru: "Шесть. Ещё раз?" },
 
   // Contact
   "contact.label": { en: "Get in touch", lv: "Sazināties", ru: "Связаться" },

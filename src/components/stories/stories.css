@@ -86,8 +86,9 @@
   .sheet .sheet__close {
     top: 16px;
     right: 16px;
+    /* Readable on white pages and on dark photos alike. */
     color: hsl(var(--foreground));
-    background-color: hsl(var(--foreground) / 0.05);
+    background-color: hsl(var(--sheet-bg, 210 33% 99%) / 0.82);
   }
 }
 
@@ -103,47 +104,101 @@
 
 .story-title {
   margin: 0;
-  font-size: clamp(1.75rem, 7vw, 2.7rem);
-  font-weight: 400;
-  line-height: 1.12;
+  font-size: clamp(1.8rem, 7.4vw, 2.75rem);
+  font-weight: var(--weight-display);
+  line-height: 1.14;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
-.story-body,
-.project-page__part p {
-  margin: 16px 0 0;
-  color: hsl(var(--foreground) / 0.8);
+.story-body {
+  margin: 18px 0 0;
+  color: hsl(var(--foreground) / 0.84);
   font-family: var(--font-text);
-  font-size: 1.16rem;
-  font-weight: 400;
-  line-height: 1.58;
+  font-size: 1.18rem;
+  font-weight: var(--weight-text);
+  line-height: 1.6;
   text-wrap: pretty;
 }
 
 .story-quote {
-  margin: 28px 0 0;
+  margin: 34px 0 0;
   font-family: var(--font-text);
-  font-size: 1.45rem;
-  font-style: italic;
-  font-weight: 400;
-  line-height: 1.35;
+  font-size: clamp(1.55rem, 6vw, 2rem);
+  font-weight: var(--weight-display);
+  line-height: 1.28;
   text-wrap: balance;
+}
+
+.story-credit {
+  margin: 18px 0 0;
+  color: hsl(var(--foreground) / 0.58);
+  font-size: 0.78rem;
 }
 
 .story-link {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-top: 14px;
+  margin-top: 16px;
   color: hsl(var(--accent-foreground));
-  font-size: 0.92rem;
+  font-size: 0.95rem;
   font-weight: 500;
 }
 
 .story-link:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+/* Pictures between the paragraphs of a project story. More than one becomes a strip to swipe. */
+.story-strip {
+  margin: 30px 0 6px;
+}
+
+.story-strip__row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.story-strip__row::-webkit-scrollbar {
+  display: none;
+}
+
+.story-strip__row button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: hsl(var(--foreground) / 0.05);
+  scroll-snap-align: start;
+}
+
+.story-strip__row img {
+  display: block;
+  width: auto;
+  height: clamp(260px, 42vh, 380px);
+}
+
+.story-strip__row--single button {
+  max-width: 100%;
+}
+
+.story-strip__row--single img {
+  max-width: 100%;
+  object-fit: cover;
+}
+
+.story-strip figcaption {
+  margin-top: 10px;
+  color: hsl(var(--foreground) / 0.6);
+  font-size: 0.84rem;
+  line-height: 1.45;
 }
 
 /* ---------- Project page: video on one side, story on the other ---------- */
@@ -168,19 +223,24 @@
   aspect-ratio: 9 / 16;
 }
 
+/* The YouTube short keeps the same upright frame as the other videos. */
+.project-page__short {
+  position: relative;
+  height: 66vh;
+  height: 66dvh;
+  aspect-ratio: 9 / 16;
+  max-width: 100%;
+}
+
+.project-page__short img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .project-page__story {
   padding: 32px 24px calc(48px + env(safe-area-inset-bottom, 0px));
-}
-
-.project-page__part h3 {
-  margin: 30px 0 0;
-  font-size: 1.25rem;
-  font-weight: 500;
-  line-height: 1.3;
-}
-
-.project-page__part p {
-  margin-top: 8px;
 }
 
 .project-page .hero-action {
@@ -201,7 +261,8 @@
     min-height: 0;
   }
 
-  .project-page__video video {
+  .project-page__video video,
+  .project-page__short {
     height: 100%;
     max-height: min(760px, calc(100dvh - 64px));
   }
@@ -214,7 +275,7 @@
   }
 
   .project-page__story > * {
-    max-width: 33rem;
+    max-width: 34rem;
   }
 }
 
@@ -240,7 +301,10 @@
   display: none;
 }
 
+/* Phones: the picture comes first, across the full width and in its own shape, and the page
+   scrolls down to the rest of the text. */
 .life-page {
+  position: relative;
   display: flex;
   flex: 0 0 100%;
   flex-direction: column;
@@ -253,8 +317,10 @@
 
 .life-page__media {
   position: relative;
-  flex: 0 0 50%;
-  min-height: 280px;
+  flex: none;
+  width: 100%;
+  max-height: 68dvh;
+  aspect-ratio: var(--shape, 4 / 5);
   overflow: hidden;
   background: hsl(var(--foreground) / 0.05);
 }
@@ -267,7 +333,48 @@
 }
 
 .life-page__text {
-  padding: 26px 24px 20px;
+  padding: 26px 24px 28px;
+}
+
+/* The picture fills the page and stays there. The title and the first line lie on its lower
+   part, and the rest of the text scrolls up over it, so the film can be seen first. */
+.life-page--full {
+  color: #fff;
+  background: #0b0e12;
+}
+
+.life-page--full .life-page__media {
+  position: sticky;
+  top: 0;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+}
+
+.life-page--full .life-page__text {
+  position: relative;
+  margin-top: -258px;
+  padding: 90px 24px 30px;
+  background: linear-gradient(to bottom, transparent, rgb(6 10 16 / 0.66) 110px, rgb(6 10 16 / 0.86) 260px);
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.35);
+}
+
+.life-page--title-only .life-page__text {
+  margin-top: auto;
+}
+
+.life-page--title-only .life-page__media {
+  position: absolute;
+  inset: 0;
+}
+
+.life-page--full .story-eyebrow,
+.life-page--full .story-credit {
+  color: rgb(255 255 255 / 0.78);
+}
+
+.life-page--full .story-body {
+  color: rgb(255 255 255 / 0.92);
 }
 
 .story-media__photo,
@@ -283,7 +390,7 @@
 }
 
 .story-media__photo--whole {
-  padding: 28px;
+  padding: 22px;
 }
 
 .life-page__media .story-media__photo--whole img {
@@ -298,12 +405,12 @@
   align-items: center;
   gap: 8px;
   width: auto;
-  height: 42px;
+  height: 44px;
   padding: 0 18px;
   border-radius: 999px;
   color: #fff;
-  background-color: rgb(20 30 40 / 0.42);
-  font-size: 0.86rem;
+  background-color: rgb(20 30 40 / 0.5);
+  font-size: 0.88rem;
   font-weight: 500;
 }
 
@@ -316,7 +423,90 @@
   background: #000;
 }
 
+.story-clip {
+  position: absolute;
+  inset: 0;
+}
+
+.story-clip video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.story-clip.is-playing video {
+  opacity: 1;
+}
+
+/* Films: a cinema screen with the years under it. */
+.life-page--films .life-page__media {
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.film-years {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.film-year {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: hsl(var(--foreground) / 0.62);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-align: left;
+}
+
+.film-year img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  opacity: 0.62;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  transition: opacity 200ms ease, outline-color 200ms ease;
+}
+
+.film-year span {
+  display: block;
+  margin-top: 8px;
+}
+
+.film-year:hover img {
+  opacity: 0.85;
+}
+
+.film-year[aria-pressed="true"] {
+  color: hsl(var(--foreground));
+}
+
+.film-year[aria-pressed="true"] img {
+  opacity: 1;
+  outline-color: hsl(var(--accent-foreground));
+}
+
+.film-story h3 {
+  margin: 22px 0 0;
+  font-size: 1.4rem;
+  font-weight: var(--weight-text);
+}
+
+.film-story .story-body {
+  margin-top: 6px;
+}
+
 .life-nav {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -367,11 +557,18 @@
     overflow: hidden;
   }
 
-  .life-page__media {
-    flex: 0 0 52%;
+  .life-page--split-reverse {
+    flex-direction: row-reverse;
   }
 
-  .life-page__media--collage {
+  .life-page__media {
+    flex: 0 0 52%;
+    width: auto;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  .life-page--collage .life-page__media {
     flex-basis: 62%;
   }
 
@@ -382,8 +579,65 @@
     align-items: flex-start;
     justify-content: center;
     min-width: 0;
-    padding: 72px 60px 40px;
+    padding: 64px 56px 40px;
     overflow-y: auto;
+  }
+
+  .life-page--full .life-page__media {
+    position: absolute;
+    inset: 0;
+  }
+
+  .life-page--full .life-page__text {
+    flex: none;
+    align-self: flex-end;
+    margin-top: 0;
+    background: linear-gradient(to top, rgb(6 10 16 / 0.86), rgb(6 10 16 / 0.62) 55%, transparent);
+    justify-content: flex-end;
+    width: 100%;
+    padding: 150px 56px 40px;
+  }
+
+  .life-page--full .story-title {
+    max-width: 22em;
+    font-size: clamp(2.2rem, 3.6vw, 3.1rem);
+  }
+
+  .life-page--full .story-body {
+    max-width: 44rem;
+  }
+
+  /* A landscape picture in its own shape at the top left, its title under it and the text
+     beside both. */
+  .life-page--wide,
+  .life-page--films {
+    display: grid;
+    grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .life-page--wide .life-page__media,
+  .life-page--films .life-page__media {
+    width: calc(100% - 32px);
+    margin-left: 32px;
+    aspect-ratio: var(--shape, 16 / 9);
+    border-radius: 12px;
+  }
+
+  .life-page--wide .life-page__text,
+  .life-page--films .life-page__text {
+    max-height: 100%;
+    padding: 64px 40px 32px;
+    justify-content: safe center;
+  }
+
+  .life-page--wide .story-title,
+  .life-page--films .story-title {
+    font-size: 2.1rem;
+  }
+
+  .film-years {
+    width: 100%;
   }
 
   .life-nav {
@@ -391,49 +645,8 @@
   }
 }
 
-/* The opening shot: a wide cinema frame with a very slow push in. */
-.story-film {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background: #000;
-}
+/* ---------- Prints laid out loosely, slightly turned, overlapping at the edges ---------- */
 
-.story-film::before,
-.story-film::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 1;
-  height: 9%;
-  background: #000;
-}
-
-.story-film::before {
-  top: 0;
-}
-
-.story-film::after {
-  bottom: 0;
-}
-
-.story-film video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.life-page__media .story-film__still {
-  animation: story-push-in 24s ease-in-out infinite alternate;
-}
-
-@keyframes story-push-in {
-  from { transform: scale(1.02); }
-  to { transform: scale(1.16) translate3d(-2%, 1.5%, 0); }
-}
-
-/* Prints laid out in two loose rows, slightly turned, overlapping at the edges. */
 .collage {
   position: absolute;
   inset: 0;
@@ -442,23 +655,56 @@
 
 .collage__print {
   position: absolute;
-  width: 27%;
+  z-index: 1;
+  width: var(--w, 40%);
   aspect-ratio: 3 / 4;
   padding: 0;
-  border: 5px solid #fff;
+  border: 6px solid #fff;
   background: #fff;
-  box-shadow: 0 10px 26px rgb(20 40 60 / 0.22);
+  box-shadow: 0 12px 30px rgb(20 40 60 / 0.24);
   rotate: var(--turn, 0deg);
 }
 
-.collage__print:nth-child(1) { left: 1%; top: 6%; --turn: -5deg; }
-.collage__print:nth-child(2) { left: 24%; top: 2%; --turn: 3deg; }
-.collage__print:nth-child(3) { left: 48%; top: 7%; --turn: -2deg; }
-.collage__print:nth-child(4) { left: 72%; top: 3%; --turn: 4deg; }
-.collage__print:nth-child(5) { left: 2%; top: 50%; --turn: 4deg; }
-.collage__print:nth-child(6) { left: 26%; top: 53%; --turn: -4deg; }
-.collage__print:nth-child(7) { left: 50%; top: 49%; --turn: 2deg; }
-.collage__print:nth-child(8) { left: 71%; top: 52%; --turn: -3deg; }
+.collage--5 .collage__print:nth-child(1) { left: 3%; top: 3%; --w: 38%; --turn: -4deg; }
+.collage--5 .collage__print:nth-child(2) { left: 58%; top: 2%; --w: 36%; --turn: 4deg; }
+.collage--5 .collage__print:nth-child(3) { left: 31%; top: 27%; --w: 38%; --turn: 1deg; z-index: 2; }
+.collage--5 .collage__print:nth-child(4) { left: 3%; top: 54%; --w: 33%; --turn: 5deg; }
+.collage--5 .collage__print:nth-child(5) { left: 62%; top: 51%; --w: 35%; --turn: -5deg; }
+
+.collage--3 .collage__print:nth-child(1) { left: 4%; top: 4%; --w: 50%; --turn: -3deg; }
+.collage--3 .collage__print:nth-child(2) { left: 52%; top: 9%; --w: 43%; --turn: 4deg; }
+.collage--3 .collage__print:nth-child(3) { left: 30%; top: 45%; --w: 42%; --turn: -1deg; z-index: 2; }
+
+/* One photo fills the frame and a smaller print rests on its corner. */
+.collage--pair .collage__print:nth-child(1) {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border: 0;
+  box-shadow: none;
+  rotate: none;
+}
+
+.collage--pair .collage__print:nth-child(2) {
+  right: 5%;
+  bottom: 5%;
+  z-index: 2;
+  --w: 31%;
+  --turn: 5deg;
+}
+
+@media (min-width: 900px) {
+  .collage--5 .collage__print:nth-child(1) { left: 4%; top: 4%; --w: 31%; }
+  .collage--5 .collage__print:nth-child(2) { left: 64%; top: 3%; --w: 31%; }
+  .collage--5 .collage__print:nth-child(3) { left: 34%; top: 23%; --w: 32%; }
+  .collage--5 .collage__print:nth-child(4) { left: 5%; top: 53%; --w: 28%; }
+  .collage--5 .collage__print:nth-child(5) { left: 66%; top: 52%; --w: 29%; }
+
+  .collage--3 .collage__print:nth-child(1) { left: 5%; top: 5%; --w: 43%; }
+  .collage--3 .collage__print:nth-child(2) { left: 53%; top: 8%; --w: 38%; }
+  .collage--3 .collage__print:nth-child(3) { left: 32%; top: 44%; --w: 36%; }
+}
 
 @media (hover: hover) and (pointer: fine) {
   .sheet .collage__print {
@@ -467,82 +713,5 @@
 
   .sheet .collage__print:active {
     cursor: grabbing !important;
-  }
-}
-
-/* The die: the real render behind, a die to roll in front. */
-.story-die {
-  position: absolute;
-  inset: 0;
-}
-
-.loaded-die {
-  position: absolute;
-  right: 18px;
-  bottom: 18px;
-  display: grid;
-  justify-items: center;
-  gap: 26px;
-  padding: 30px 28px 14px;
-  border: 0;
-  border-radius: 18px;
-  color: #fff;
-  background: rgb(20 26 34 / 0.66);
-}
-
-.loaded-die__scene {
-  --size: 68px;
-  width: var(--size);
-  height: var(--size);
-  perspective: 420px;
-}
-
-.loaded-die__cube {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 1.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.loaded-die__face {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
-  place-items: center;
-  padding: 9px;
-  border-radius: 9px;
-  background: linear-gradient(145deg, #fff, #dfe4ea);
-}
-
-.loaded-die__face > span {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #1a1f26;
-}
-
-.loaded-die__face--front { transform: translateZ(calc(var(--size) / 2)); }
-.loaded-die__face--back { transform: rotateY(180deg) translateZ(calc(var(--size) / 2)); }
-.loaded-die__face--right { transform: rotateY(90deg) translateZ(calc(var(--size) / 2)); }
-.loaded-die__face--left { transform: rotateY(-90deg) translateZ(calc(var(--size) / 2)); }
-.loaded-die__face--top { transform: rotateX(90deg) translateZ(calc(var(--size) / 2)); }
-.loaded-die__face--bottom { transform: rotateX(-90deg) translateZ(calc(var(--size) / 2)); }
-
-.loaded-die__hint {
-  font-size: 0.82rem;
-  font-weight: 500;
-  line-height: 1.4;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .life-page__media .story-film__still {
-    animation: none;
-  }
-
-  .loaded-die__cube {
-    transition: none;
   }
 }

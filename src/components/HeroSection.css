@@ -99,7 +99,7 @@
   color: hsl(var(--foreground) / 0.82);
   font-family: var(--font-text);
   font-size: clamp(1.3rem, 2.2vw, 1.75rem);
-  font-weight: 400;
+  font-weight: var(--weight-text);
   line-height: 1.35;
   text-wrap: balance;
 }

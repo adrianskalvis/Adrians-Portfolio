@@ -44,7 +44,7 @@
   background: hsl(var(--card) / 0.7);
   font-family: var(--font-text);
   font-size: 1.1rem;
-  font-weight: 400;
+  font-weight: var(--weight-text);
   line-height: 1.5;
   transition: border-color 160ms ease, background-color 160ms ease;
 }

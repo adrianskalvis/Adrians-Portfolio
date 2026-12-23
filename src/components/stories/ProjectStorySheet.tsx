@@ -1,10 +1,12 @@
 import { AnimatePresence } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import ImageViewer, { type ViewerImage } from "@/components/ImageViewer";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pick } from "./copy";
-import type { ProjectStory } from "./projectStories";
+import type { ProjectStory, StoryBlock } from "./projectStories";
 import Sheet from "./Sheet";
+import { Still, YouTubeFilm } from "./StoryMedia";
 
 export type OpenProject = {
   title: string;
@@ -16,10 +18,42 @@ export type OpenProject = {
 
 type Props = { project: OpenProject | null; onClose: () => void };
 
-/* A project's own page: the ad on one side, the story behind it on the other. */
+const Block = ({ block, onPhoto }: { block: StoryBlock; onPhoto: (image: ViewerImage) => void }) => {
+  const { lang } = useLanguage();
+  if ("text" in block) return <p className="story-body">{pick(block.text, lang)}</p>;
+  if ("quote" in block) return <blockquote className="story-quote">{pick(block.quote, lang)}</blockquote>;
+  if ("link" in block) {
+    return (
+      <a className="story-link" href={block.link.href} target="_blank" rel="noopener noreferrer">
+        {pick(block.link.label, lang)}
+        <ArrowUpRight size={14} aria-hidden="true" />
+      </a>
+    );
+  }
+  return (
+    <figure className="story-strip">
+      <div className={`story-strip__row ${block.photos.length === 1 ? "story-strip__row--single" : ""}`}>
+        {block.photos.map((photo) => (
+          <button
+            key={photo.src}
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => onPhoto({ src: photo.src, alt: pick(photo.alt, lang) })}
+          >
+            <Still photo={photo} />
+          </button>
+        ))}
+      </div>
+      <figcaption>{pick(block.caption, lang)}</figcaption>
+    </figure>
+  );
+};
+
+/* A project's own page: its video on one side, the story behind it on the other. */
 const ProjectSheet = ({ project, onClose }: { project: OpenProject; onClose: () => void }) => {
   const { lang } = useLanguage();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [image, setImage] = useState<ViewerImage | null>(null);
   const { story } = project;
 
   // It opens from a tap, so playback with sound is allowed. A blocked play() leaves the
@@ -39,37 +73,34 @@ const ProjectSheet = ({ project, onClose }: { project: OpenProject; onClose: () 
   return (
     <Sheet label={project.title} className="project-page" onClose={close}>
       <div className="project-page__video">
-        <video
-          ref={videoRef}
-          src={project.video}
-          poster={project.poster}
-          controls
-          playsInline
-          preload="auto"
-          aria-label={project.title}
-        />
+        {story.short ? (
+          <div className="project-page__short">
+            <YouTubeFilm id={story.short.id} still={story.short.still} title={project.title} />
+          </div>
+        ) : (
+          <video
+            ref={videoRef}
+            src={project.video}
+            poster={project.poster}
+            controls
+            playsInline
+            preload="auto"
+            aria-label={project.title}
+          />
+        )}
       </div>
       <article className="project-page__story" tabIndex={0}>
         <p className="story-eyebrow">{project.title}</p>
         <h2 className="story-title">{pick(story.headline, lang)}</h2>
-        {story.parts.map((part) => (
-          <section key={part.heading.en} className="project-page__part">
-            <h3>{pick(part.heading, lang)}</h3>
-            <p>{pick(part.body, lang)}</p>
-            {part.link && (
-              <a className="story-link" href={part.link.href} target="_blank" rel="noopener noreferrer">
-                {pick(part.link.label, lang)}
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-            )}
-          </section>
+        {story.blocks.map((block, index) => (
+          <Block key={index} block={block} onPhoto={setImage} />
         ))}
-        <blockquote className="story-quote">{pick(story.quote, lang)}</blockquote>
         <a className="hero-action hero-action--primary glass-edge" href={project.link.href} target="_blank" rel="noopener noreferrer">
           {project.link.label}
           <ArrowUpRight size={16} aria-hidden="true" />
         </a>
       </article>
+      <ImageViewer image={image} onClose={() => setImage(null)} />
     </Sheet>
   );
 };

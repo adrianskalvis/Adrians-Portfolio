@@ -196,7 +196,7 @@
   color: hsl(var(--foreground) / 0.72);
   font-family: var(--font-text);
   font-size: 1.12rem;
-  font-weight: 400;
+  font-weight: var(--weight-text);
   line-height: 1.5;
   text-wrap: pretty;
 }

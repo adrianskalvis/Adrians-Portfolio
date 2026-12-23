@@ -80,9 +80,20 @@ describe("ProjectsScatter", () => {
     fireEvent.click(screen.getByRole("button", { name: /Mini Game.*watch and read/i }));
 
     const dialog = await screen.findByRole("dialog", { name: "Mini Game" });
-    expect(within(dialog).getByRole("heading", { level: 2 })).toHaveTextContent("A small game that shows what code can do.");
+    expect(within(dialog).getByRole("heading", { level: 2 })).toHaveTextContent("I wanted to show students what you can do with programming");
     expect(within(dialog).getByRole("link", { name: /teacher's game/i })).toHaveAttribute("href", "https://www.proti.lv/");
     expect(within(dialog).getByRole("link", { name: /view game/i })).toHaveAttribute("href", "https://adrianskalvis.github.io/minigame/");
+  });
+
+  it("shows the newest KiberDrošs video, loaded only once it is started", async () => {
+    renderProjects();
+    fireEvent.click(screen.getByRole("button", { name: /KiberDrošs.*watch and read/i }));
+    const dialog = await screen.findByRole("dialog", { name: "KiberDrošs" });
+    expect(dialog.querySelector("iframe")).toBeNull();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: /play the film/i }));
+
+    expect(dialog.querySelector("iframe")?.getAttribute("src")).toContain("youtube-nocookie.com/embed/ZPqifuQpDjw");
   });
 
   it("closes the story page when the visitor goes back", async () => {

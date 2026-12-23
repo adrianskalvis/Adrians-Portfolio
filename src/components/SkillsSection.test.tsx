@@ -24,7 +24,6 @@ describe("SkillsSection", () => {
       "ChatGPTChat · Codex",
       "Higgsfield",
       "Gemini",
-      "Nano Banana",
       "Suno",
       "ElevenLabs",
     ]);

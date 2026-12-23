@@ -1,34 +1,39 @@
-/* ---------- About: a short introduction, then four stories to open ---------- */
+/* ---------- About: a short introduction, then the story cards (IdeaCards.css) ---------- */
 
 /* The fixed top bar is 72px tall; the photo starts below it when a link lands here. */
-.about.section-padding {
-  padding-top: 96px;
+.about {
+  padding: 96px 0 64px;
 }
 
 .about__intro {
   display: grid;
   gap: 32px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 24px;
 }
 
 .about__portrait img {
   display: block;
-  width: min(62vw, 260px);
+  width: 100%;
   height: auto;
+  max-height: 58svh;
   aspect-ratio: 1;
   object-fit: cover;
+  object-position: 50% 20%;
 }
 
 .about__text h2 {
-  margin: 0 0 20px;
+  margin: 0 0 18px;
 }
 
 .about__text p {
-  max-width: 34rem;
+  max-width: 38rem;
   margin: 0;
-  color: hsl(var(--foreground) / 0.8);
+  color: hsl(var(--foreground) / 0.82);
   font-family: var(--font-text);
   font-size: 1.25rem;
-  font-weight: 400;
+  font-weight: var(--weight-text);
   line-height: 1.55;
   text-wrap: pretty;
 }
@@ -37,185 +42,15 @@
   margin-top: 16px;
 }
 
-/* A word inside the introduction that opens a story. The dotted line matches the rules
-   used elsewhere on the page. */
-.about-word {
-  color: hsl(var(--foreground));
-  cursor: pointer;
-  text-decoration: underline dotted hsl(var(--accent-foreground) / 0.75) 2px;
-  text-underline-offset: 6px;
-  transition: color 180ms ease;
-}
-
-.about-word:hover {
-  color: hsl(var(--accent-foreground));
-}
-
-.about__stories-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 24px;
-  margin: 64px 0 22px;
-}
-
-.about__stories-head h3 {
-  margin: 0;
-  font-size: 1.6rem;
-  font-weight: 400;
-  line-height: 1.2;
-}
-
-.about__stories-head p {
-  margin: 0;
-  color: hsl(var(--foreground) / 0.62);
-  font-size: 0.88rem;
-}
-
-/* Phones: cards slide sideways and the next one always shows its edge. */
-.about__rail {
-  display: flex;
-  gap: 16px;
-  margin: 0 -24px;
-  padding: 0 24px 8px;
-  overflow-x: auto;
-  scroll-padding-inline: 24px;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  list-style: none;
-}
-
-.about__rail::-webkit-scrollbar {
-  display: none;
-}
-
-.about__rail > li {
-  flex: 0 0 min(66vw, 270px);
-  scroll-snap-align: start;
-}
-
-.story-card {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  text-align: left;
-}
-
-.story-card__frame {
-  position: relative;
-  display: block;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  background: hsl(var(--muted));
-  box-shadow: 0 18px 40px rgb(30 70 110 / 0.12), 0 2px 8px rgb(0 0 0 / 0.04);
-}
-
-.dark .story-card__frame {
-  box-shadow: 0 18px 40px rgb(0 0 0 / 0.4);
-}
-
-.story-card__frame img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.story-card:hover .story-card__frame img {
-  transform: scale(1.04);
-}
-
-/* The same round badge the project videos use, so "this opens" looks alike everywhere. */
-.story-card__expand.glass-icon-button {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  color: #fff;
-  pointer-events: none;
-}
-
-.story-card__expand.glass-icon-button svg {
-  width: 16px;
-  height: 16px;
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.4));
-}
-
-.story-card__name {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-top: 16px;
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  font-weight: 400;
-  line-height: 1.2;
-}
-
-.story-card__numeral {
-  color: hsl(var(--accent-foreground));
-  font-size: 1rem;
-}
-
-.story-card__teaser {
-  display: block;
-  margin-top: 6px;
-  color: hsl(var(--foreground) / 0.66);
-  font-size: 0.9rem;
-  font-weight: 400;
-  line-height: 1.5;
-}
-
-.about-word:focus-visible,
-.story-card:focus-visible {
-  outline: 2px solid hsl(var(--accent-foreground));
-  outline-offset: 6px;
-}
-
 @media (min-width: 768px) {
   .about__intro {
-    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
     align-items: center;
-    gap: 64px;
-  }
-
-  .about__portrait img {
-    width: 100%;
+    gap: 72px;
+    padding: 0 48px;
   }
 
   .about__text p {
     font-size: 1.4rem;
-  }
-
-  .about__stories-head {
-    margin-top: 80px;
-  }
-
-  .about__rail {
-    max-width: 1280px;
-    margin-inline: auto;
-    padding-inline: 48px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .about__rail {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px;
-    overflow: visible;
-  }
-
-  .about__text p {
-    font-size: 1.5rem;
   }
 }

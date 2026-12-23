@@ -11,33 +11,43 @@ const renderAbout = () =>
     </LanguageProvider>,
   );
 
+const openStory = async (card: RegExp, name: string) => {
+  fireEvent.click(screen.getByRole("button", { name: card }));
+  return screen.findByRole("dialog", { name });
+};
+
 describe("AboutStory", () => {
   beforeEach(() => localStorage.clear());
 
-  it("opens the same story from the word and from the photo card", async () => {
+  it("shows the four stories as cards, with the stage in place of the die", () => {
     renderAbout();
-
-    fireEvent.click(screen.getByRole("button", { name: "Cyprus" }));
-    const dialog = await screen.findByRole("dialog", { name: "Cyprus" });
-    expect(within(dialog).getByRole("heading", { name: "This autumn took me to Cyprus." })).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByRole("button", { name: /close story/i }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-
-    fireEvent.click(screen.getByRole("button", { name: /a month away/i }));
-    expect(await screen.findByRole("dialog", { name: "Cyprus" })).toBeInTheDocument();
+    expect(document.querySelectorAll(".story-card")).toHaveLength(4);
+    expect(lifeStories.map((story) => story.id)).toEqual(["cyprus", "solar", "club", "stage"]);
   });
 
-  it.each(["en", "lv", "ru"])("names all four stories inside the introduction in %s", (lang) => {
+  it("opens a story from its card and closes it again", async () => {
+    renderAbout();
+    const dialog = await openStory(/quite a few cats/i, "Cyprus");
+    expect(within(dialog).getByRole("heading", { name: /working in a lab in Cyprus/i })).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: /close story/i }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it.each([
+    ["lv", "Kipra", /laboratorijā Kiprā/],
+    ["ru", "Кипр", /лаборатории на Кипре/],
+  ])("tells the stories in %s", async (lang, name, title) => {
     localStorage.setItem("portfolio-language", lang);
     renderAbout();
-
-    expect(document.querySelectorAll(".about-word")).toHaveLength(lifeStories.length);
+    const dialog = await openStory(new RegExp(name), name);
+    expect(within(dialog).getByRole("heading", { name: title })).toBeInTheDocument();
   });
 
   it("closes only the photo when Escape is pressed over an opened print", async () => {
     renderAbout();
-    fireEvent.click(screen.getByRole("button", { name: "Cyprus" }));
-    const sheet = await screen.findByRole("dialog", { name: "Cyprus" });
+    const sheet = await openStory(/quite a few cats/i, "Cyprus");
     fireEvent.click(sheet.querySelector(".collage__print")!);
     await waitFor(() => expect(document.querySelectorAll("dialog")).toHaveLength(2));
 
@@ -49,8 +59,7 @@ describe("AboutStory", () => {
 
   it("releases the page scroll when Back closes a story with a photo open over it", async () => {
     renderAbout();
-    fireEvent.click(screen.getByRole("button", { name: "Cyprus" }));
-    const sheet = await screen.findByRole("dialog", { name: "Cyprus" });
+    const sheet = await openStory(/quite a few cats/i, "Cyprus");
     fireEvent.click(sheet.querySelector(".collage__print")!);
     await waitFor(() => expect(document.querySelectorAll("dialog")).toHaveLength(2));
     expect(document.documentElement.style.overflow).toBe("hidden");
@@ -61,24 +70,21 @@ describe("AboutStory", () => {
     expect(document.documentElement.style.overflow).toBe("");
   });
 
-  it("loads nothing from YouTube until the film is played", async () => {
+  it("offers every solar car film newest first and changes the text with the year", async () => {
     renderAbout();
-    fireEvent.click(screen.getByRole("button", { name: "solar cars" }));
-    const dialog = await screen.findByRole("dialog", { name: "Solar cars" });
+    const dialog = await openStory(/nothing but light/i, "Solar cars");
+    const years = within(dialog)
+      .getAllByRole("button", { pressed: undefined })
+      .filter((button) => button.classList.contains("film-year"));
+    expect(years.map((button) => button.textContent)).toEqual(["2026", "2025", "2024"]);
+    expect(within(dialog).getByText(/finished the shape by hand with a knife/)).toBeInTheDocument();
+
+    fireEvent.click(years[1]);
+
+    expect(within(dialog).getByText(/a lot like a banana/)).toBeInTheDocument();
+    // Nothing is requested from YouTube until a film is started.
     expect(dialog.querySelector("iframe")).toBeNull();
-
-    fireEvent.click(within(dialog).getByRole("button", { name: /play the film/i }));
-
-    expect(dialog.querySelector("iframe")?.getAttribute("src")).toContain("youtube-nocookie.com/embed/TDmZQNpPnM0");
-  });
-
-  it("always rolls a six on the wrong die", async () => {
-    renderAbout();
-    fireEvent.click(screen.getByRole("button", { name: /a die with its dots/i }));
-    const dialog = await screen.findByRole("dialog", { name: "The wrong die" });
-
-    fireEvent.click(within(dialog).getByRole("button", { name: /roll it/i }));
-
-    expect(within(dialog).getByRole("button", { name: /six/i })).toBeInTheDocument();
+    fireEvent.click(within(dialog.querySelector<HTMLElement>(".life-page--films")!).getByRole("button", { name: /play the film/i }));
+    expect(dialog.querySelector("iframe")?.getAttribute("src")).toContain("youtube-nocookie.com/embed/LNlfpTIBhVo");
   });
 });

@@ -45,7 +45,7 @@ const SkillsSection = () => {
       skills: [
         { name: "Claude", note: "Code · Duet · Cowork" },
         { name: "ChatGPT", note: "Chat · Codex" },
-        ...names("Higgsfield", "Gemini", "Nano Banana", "Suno", "ElevenLabs"),
+        ...names("Higgsfield", "Gemini", "Suno", "ElevenLabs"),
       ],
     },
   ];

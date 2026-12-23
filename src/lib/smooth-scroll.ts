@@ -16,6 +16,13 @@ export function startSmoothScroll() {
   });
 }
 
+/* Carry on after a sideways swipe, the way a finger flick keeps a list moving. */
+export function glideBy(distance: number) {
+  const top = window.scrollY + distance;
+  if (lenis) lenis.scrollTo(top, { duration: 0.7, easing: (t) => 1 - (1 - t) ** 3 });
+  else window.scrollTo({ top });
+}
+
 /* Slow at both ends, so a long jump never starts or stops with a jolt. */
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
