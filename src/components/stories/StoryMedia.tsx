@@ -1,8 +1,9 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Play } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useInViewPlayback } from "@/hooks/use-in-view-playback";
+import { takeTheScreen } from "@/lib/one-film";
 import { pick, type StoryPhoto } from "./copy";
 import type { StoryMedia as Media } from "./lifeStories";
 
@@ -62,28 +63,81 @@ const Collage = ({ photos, onOpen, className = "" }: { photos: StoryPhoto[]; onO
   );
 };
 
-export const YouTubeFilm = ({ id, still, title }: { id: string; still: StoryPhoto; title: string }) => {
+const PLAYER = "https://www.youtube-nocookie.com";
+
+type FilmProps = {
+  id: string;
+  still: StoryPhoto;
+  title: string;
+  /** False once its page has been turned away, which stops the film. */
+  active?: boolean;
+};
+
+/* A film from YouTube behind one of our own pictures. Nothing is requested before the press.
+   The picture stays until the first frame plays, so there is no black flash and no second
+   play button, and it comes back when the film ends. */
+export const YouTubeFilm = ({ id, still, title, active = true }: FilmProps) => {
   const { t } = useLanguage();
-  const [playing, setPlaying] = useState(false);
-  if (playing) {
-    return (
-      <iframe
-        className="story-media__embed"
-        src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`}
-        title={title}
-        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-        allowFullScreen
-      />
-    );
-  }
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
+  const started = state !== "idle";
+
+  useEffect(() => {
+    if (!active) setState("idle");
+  }, [active]);
+
+  useEffect(() => (started ? takeTheScreen(() => setState("idle")) : undefined), [started]);
+
+  useEffect(() => {
+    if (!started) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== frameRef.current?.contentWindow || typeof event.data !== "string") return;
+      let playerState: unknown;
+      try {
+        const message = JSON.parse(event.data);
+        playerState = message.event === "onStateChange" ? message.info : message.info?.playerState;
+      } catch {
+        return;
+      }
+      if (playerState === 1) setState("playing");
+      if (playerState === 0) setState("idle");
+    };
+    window.addEventListener("message", onMessage);
+    // Some phones refuse to start a film with sound by themselves. Then YouTube's own play
+    // button has to be reachable, so the picture goes away after a moment in any case.
+    const reveal = window.setTimeout(() => setState((now) => (now === "loading" ? "playing" : now)), 3500);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      window.clearTimeout(reveal);
+    };
+  }, [started]);
+
+  const send = (message: object) => frameRef.current?.contentWindow?.postMessage(JSON.stringify(message), PLAYER);
+
   return (
-    <button type="button" className="story-media__play" onClick={() => setPlaying(true)}>
-      <Still photo={still} />
-      <span className="story-media__play-badge glass-icon-button">
-        <Play size={16} aria-hidden="true" />
-        {t("stories.playFilm")}
-      </span>
-    </button>
+    <div className={`film-frame is-${state}`}>
+      {started && (
+        <iframe
+          ref={frameRef}
+          className="story-media__embed"
+          src={`${PLAYER}/embed/${id}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
+          title={title}
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+          allowFullScreen
+          onLoad={() => {
+            send({ event: "listening", id });
+            send({ event: "command", func: "playVideo", args: [] });
+          }}
+        />
+      )}
+      <button type="button" className="story-media__play" onClick={() => setState("loading")} disabled={started}>
+        <Still photo={still} />
+        <span className="story-media__play-badge glass-icon-button">
+          <Play size={16} aria-hidden="true" />
+          {t("stories.playFilm")}
+        </span>
+      </button>
+    </div>
   );
 };
 
@@ -102,14 +156,16 @@ const Clip = ({ src, still }: { src: string; still: StoryPhoto }) => {
 };
 
 /* `films` is not here: the picker changes the text of its page as well, see FilmsPage. */
-const StoryMedia = ({ media, title, onOpen }: { media: Exclude<Media, { kind: "films" }>; title: string; onOpen: OpenPhoto }) => {
+type Props = { media: Exclude<Media, { kind: "films" }>; title: string; active: boolean; onOpen: OpenPhoto };
+
+const StoryMedia = ({ media, title, active, onOpen }: Props) => {
   switch (media.kind) {
     case "collage":
       return <Collage photos={media.photos} onOpen={onOpen} />;
     case "pair":
       return <Collage photos={media.photos} onOpen={onOpen} className="collage--pair" />;
     case "youtube":
-      return <YouTubeFilm id={media.id} still={media.still} title={title} />;
+      return <YouTubeFilm id={media.id} still={media.still} title={title} active={active} />;
     case "clip":
       return <Clip src={media.src} still={media.still} />;
     case "photo":

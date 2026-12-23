@@ -1,11 +1,13 @@
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import ImageViewer, { type ViewerImage } from "@/components/ImageViewer";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { takeTheScreen } from "@/lib/one-film";
 import { pick } from "./copy";
 import type { ProjectStory, StoryBlock } from "./projectStories";
 import Sheet from "./Sheet";
+import SheetNav from "./SheetNav";
 import { Still, YouTubeFilm } from "./StoryMedia";
 
 export type OpenProject = {
@@ -16,7 +18,15 @@ export type OpenProject = {
   link: { href: string; label: string };
 };
 
-type Props = { project: OpenProject | null; onClose: () => void };
+type Props = {
+  projects: OpenProject[];
+  /** The open project, or null while none is. */
+  index: number | null;
+  onIndex: (index: number) => void;
+  onClose: () => void;
+  /** After the last project: close it and carry on with the rest of the site. */
+  onFinish: () => void;
+};
 
 const Block = ({ block, onPhoto }: { block: StoryBlock; onPhoto: (image: ViewerImage) => void }) => {
   const { lang } = useLanguage();
@@ -49,29 +59,32 @@ const Block = ({ block, onPhoto }: { block: StoryBlock; onPhoto: (image: ViewerI
   );
 };
 
-/* A project's own page: its video on one side, the story behind it on the other. */
-const ProjectSheet = ({ project, onClose }: { project: OpenProject; onClose: () => void }) => {
+/* One project: its video on one side, the story behind it on the other. */
+const ProjectPage = ({ project, onPhoto }: { project: OpenProject; onPhoto: (image: ViewerImage) => void }) => {
   const { lang } = useLanguage();
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [image, setImage] = useState<ViewerImage | null>(null);
   const { story } = project;
 
   // It opens from a tap, so playback with sound is allowed. A blocked play() leaves the
   // native controls visible, so the visitor can start it by hand.
   useEffect(() => {
     const player = videoRef.current;
-    Promise.resolve(player?.play()).catch(() => undefined);
-    return () => player?.pause();
+    if (!player) return;
+    const release = takeTheScreen(() => player.pause());
+    Promise.resolve(player.play()).catch(() => undefined);
+    return () => {
+      player.pause();
+      release();
+    };
   }, []);
 
-  // Sound stops at once; the sheet itself fades out over 0.2 s.
-  const close = () => {
-    videoRef.current?.pause();
-    onClose();
-  };
-
   return (
-    <Sheet label={project.title} className="project-page" onClose={close}>
+    <motion.div
+      className="project-page__body"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.35 }}
+    >
       <div className="project-page__video">
         {story.short ? (
           <div className="project-page__short">
@@ -93,22 +106,62 @@ const ProjectSheet = ({ project, onClose }: { project: OpenProject; onClose: () 
         <p className="story-eyebrow">{project.title}</p>
         <h2 className="story-title">{pick(story.headline, lang)}</h2>
         {story.blocks.map((block, index) => (
-          <Block key={index} block={block} onPhoto={setImage} />
+          <Block key={index} block={block} onPhoto={onPhoto} />
         ))}
         <a className="hero-action hero-action--primary glass-edge" href={project.link.href} target="_blank" rel="noopener noreferrer">
           {project.link.label}
           <ArrowUpRight size={16} aria-hidden="true" />
         </a>
       </article>
-      <ImageViewer image={image} onClose={() => setImage(null)} />
-    </Sheet>
+    </motion.div>
   );
 };
 
-const ProjectStorySheet = ({ project, onClose }: Props) => (
-  <AnimatePresence>
-    {project && <ProjectSheet key={project.video} project={project} onClose={onClose} />}
-  </AnimatePresence>
-);
+const ProjectStorySheet = ({ projects, index, onIndex, onClose, onFinish }: Props) => {
+  const { t } = useLanguage();
+  const [image, setImage] = useState<ViewerImage | null>(null);
+  /* The last project shown stays on screen while the sheet fades out. */
+  const shown = useRef(0);
+  if (index !== null) shown.current = index;
+  const project = projects[shown.current];
+  const next: OpenProject | undefined = projects[shown.current + 1];
+
+  // Sound stops at once; the sheet itself fades out over 0.2 s.
+  const silence = () => document.querySelector<HTMLVideoElement>(".project-page video")?.pause();
+
+  return (
+    <AnimatePresence>
+      {index !== null && (
+        <Sheet
+          key="project"
+          label={project.title}
+          className="project-page"
+          onClose={() => {
+            silence();
+            onClose();
+          }}
+        >
+          <ProjectPage key={project.title} project={project} onPhoto={setImage} />
+          <SheetNav
+            count={projects.length}
+            index={index}
+            onPrevious={() => onIndex(index - 1)}
+            onNext={() => {
+              if (next) onIndex(index + 1);
+              else {
+                silence();
+                onFinish();
+              }
+            }}
+            nextLabel={next ? next.title : String(t("stories.toSkills"))}
+            leaves={!next}
+            paused={image !== null}
+          />
+          <ImageViewer image={image} onClose={() => setImage(null)} />
+        </Sheet>
+      )}
+    </AnimatePresence>
+  );
+};
 
 export default ProjectStorySheet;

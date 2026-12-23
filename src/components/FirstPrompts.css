@@ -1,0 +1,56 @@
+/* The first AI pictures, kept small: a strip to slide through under the AI tools. */
+.first-prompts {
+  margin-top: 28px;
+}
+
+.first-prompts p {
+  margin: 0 0 10px;
+  color: hsl(var(--foreground) / 0.62);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.first-prompts__strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-behavior: auto;
+  scrollbar-width: none;
+  /* The last picture fades towards the edge, which says that there is more. */
+  mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+}
+
+.first-prompts__strip::-webkit-scrollbar {
+  display: none;
+}
+
+.first-prompts__strip::after {
+  content: "";
+  flex: 0 0 44px;
+}
+
+.first-prompts__strip button {
+  flex: 0 0 150px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+}
+
+.first-prompts__strip img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.first-prompts__strip button:hover img {
+  transform: scale(1.05);
+}
+
+.first-prompts__strip button:focus-visible {
+  outline: 2px solid hsl(var(--accent-foreground));
+  outline-offset: -2px;
+}

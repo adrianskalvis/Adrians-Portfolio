@@ -1,8 +1,8 @@
 import { useReducedMotion } from "framer-motion";
-import { Maximize2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useInViewPlayback } from "@/hooks/use-in-view-playback";
+import ExpandBadge from "./ExpandBadge";
 
 type Props = {
   src: string;
@@ -40,11 +40,7 @@ const ProjectVideo = ({ src, poster, title, suspended, onOpen }: Props) => {
     >
       <img src={poster} alt="" width={720} height={1280} loading="lazy" decoding="async" />
       <video ref={videoRef} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
-      {/* Expand arrows say "open this bigger"; the label slides out on hover with a pointer. */}
-      <span className="project-shard__expand glass-icon-button" aria-hidden="true">
-        <Maximize2 />
-        <span className="project-shard__expand-label">{t("stories.openProject")}</span>
-      </span>
+      <ExpandBadge label={String(t("stories.openProject"))} />
     </button>
   );
 };

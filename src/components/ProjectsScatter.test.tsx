@@ -48,7 +48,7 @@ describe("ProjectsScatter", () => {
     renderProjects();
 
     const frame = screen.getByRole("button", { name: /Swipegami.*watch and read/i });
-    expect(frame.querySelector(".project-shard__expand svg.lucide-maximize2")).toBeInTheDocument();
+    expect(frame.querySelector(".expand-badge svg.lucide-maximize2")).toBeInTheDocument();
     expect(frame).toHaveTextContent("Watch and read the story");
   });
 
@@ -94,6 +94,25 @@ describe("ProjectsScatter", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: /play the film/i }));
 
     expect(dialog.querySelector("iframe")?.getAttribute("src")).toContain("youtube-nocookie.com/embed/ZPqifuQpDjw");
+  });
+
+  it("switches to the next and the previous project inside the open page", async () => {
+    renderProjects();
+    fireEvent.click(screen.getByRole("button", { name: /Swipegami.*watch and read/i }));
+    const dialog = await screen.findByRole("dialog", { name: "Swipegami" });
+    expect(within(dialog).getByRole("button", { name: /previous page/i })).toBeDisabled();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Windows 95 Blog" }));
+    expect(await screen.findByRole("dialog", { name: "Windows 95 Blog" })).toBeInTheDocument();
+    expect(document.querySelectorAll(".project-page video")).toHaveLength(1);
+
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(await screen.findByRole("dialog", { name: "Mini Game" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "On to the skills" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /previous page/i }));
+    expect(await screen.findByRole("dialog", { name: "KiberDrošs" })).toBeInTheDocument();
   });
 
   it("closes the story page when the visitor goes back", async () => {

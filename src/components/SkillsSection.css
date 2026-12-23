@@ -6,6 +6,11 @@
   gap: 44px 64px;
 }
 
+/* Grid columns otherwise grow with the strip of pictures inside them. */
+.skills-groups > * {
+  min-width: 0;
+}
+
 @media (min-width: 640px) {
   .skills-groups {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -102,45 +107,6 @@
   font-size: 0.72rem;
   letter-spacing: 0.02em;
   line-height: 1.4;
-}
-
-/* The first AI image sets, kept small: a footnote that opens. */
-.first-prompts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 150px));
-  gap: 10px 12px;
-  margin-top: 28px;
-}
-
-.first-prompts p {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: hsl(var(--foreground) / 0.62);
-  font-size: 0.82rem;
-  line-height: 1.4;
-}
-
-.first-prompts button {
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  background: none;
-}
-
-.first-prompts img {
-  display: block;
-  width: 100%;
-  height: auto;
-  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.first-prompts button:hover img {
-  transform: scale(1.04);
-}
-
-.first-prompts button:focus-visible {
-  outline: 2px solid hsl(var(--accent-foreground));
-  outline-offset: 4px;
 }
 
 .skills-scroll-cue {

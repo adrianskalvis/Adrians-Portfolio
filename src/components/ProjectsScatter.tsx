@@ -4,7 +4,9 @@ import { useRef, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { usePageTone } from "@/hooks/use-page-tone";
+import { afterSheetCloses } from "@/lib/after-sheet";
 import type { Tone } from "@/lib/page-tone";
+import { glideTo } from "@/lib/smooth-scroll";
 import Drift from "./Drift";
 import ProjectVideo from "./ProjectVideo";
 import ProjectStorySheet, { type OpenProject } from "./stories/ProjectStorySheet";
@@ -66,7 +68,7 @@ type ShardProps = {
   index: number;
   tilt: number;
   storyOpen: boolean;
-  onOpen: (project: OpenProject) => void;
+  onOpen: () => void;
 };
 
 /* The frame opens the project's story page and the link opens the live project, so they are
@@ -89,7 +91,7 @@ const Shard = ({ project, index, tilt, storyOpen, onOpen }: ShardProps) => {
             poster={project.poster}
             title={project.title}
             suspended={storyOpen}
-            onOpen={() => onOpen({ ...project, story: projectStories[project.key] })}
+            onOpen={onOpen}
           />
           <p className="project-shard__blurb">{project.blurb}</p>
           <a className="project-shard__more" href={project.link.href} target="_blank" rel="noopener noreferrer">
@@ -105,7 +107,7 @@ const Shard = ({ project, index, tilt, storyOpen, onOpen }: ShardProps) => {
 const ProjectsScatter = () => {
   const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
-  const [openProject, setOpenProject] = useState<OpenProject | null>(null);
+  const [open, setOpen] = useState<number | null>(null);
   const reduceMotion = useReducedMotion() ?? false;
   const wide = useMediaQuery("(min-width: 1024px)");
 
@@ -152,6 +154,8 @@ const ProjectsScatter = () => {
     },
   ];
 
+  const stories: OpenProject[] = projects.map((project) => ({ ...project, story: projectStories[project.key] }));
+
   /* Even projects go in the left column, odd ones in the right; reading order stays I, II, III, IV. */
   const left = projects.map((p, i) => ({ p, i })).filter(({ i }) => i % 2 === 0);
   const right = projects.map((p, i) => ({ p, i })).filter(({ i }) => i % 2 === 1);
@@ -165,17 +169,26 @@ const ProjectsScatter = () => {
         <div className="projects-columns">
           <motion.div className="projects-col projects-col--left" style={parallax ? { y: leftY } : undefined}>
             {left.map(({ p, i }) => (
-              <Shard key={p.key} project={p} index={i} tilt={-2.5} storyOpen={openProject !== null} onOpen={setOpenProject} />
+              <Shard key={p.key} project={p} index={i} tilt={-2.5} storyOpen={open !== null} onOpen={() => setOpen(i)} />
             ))}
           </motion.div>
           <motion.div className="projects-col projects-col--right" style={parallax ? { y: rightY } : undefined}>
             {right.map(({ p, i }) => (
-              <Shard key={p.key} project={p} index={i} tilt={2.5} storyOpen={openProject !== null} onOpen={setOpenProject} />
+              <Shard key={p.key} project={p} index={i} tilt={2.5} storyOpen={open !== null} onOpen={() => setOpen(i)} />
             ))}
           </motion.div>
         </div>
       </div>
-      <ProjectStorySheet project={openProject} onClose={() => setOpenProject(null)} />
+      <ProjectStorySheet
+        projects={stories}
+        index={open}
+        onIndex={setOpen}
+        onClose={() => setOpen(null)}
+        onFinish={() => {
+          afterSheetCloses(() => glideTo("#skills"));
+          setOpen(null);
+        }}
+      />
     </section>
   );
 };

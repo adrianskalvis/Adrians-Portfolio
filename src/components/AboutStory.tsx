@@ -1,12 +1,15 @@
 import { useRef, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageTone } from "@/hooks/use-page-tone";
+import { afterSheetCloses } from "@/lib/after-sheet";
 import type { Tone } from "@/lib/page-tone";
+import { glideTo } from "@/lib/smooth-scroll";
 import AnimatedSection from "./AnimatedSection";
 import IdeaCards from "./IdeaCards";
 import { pick, type Copy } from "./stories/copy";
 import type { LifeStory } from "./stories/lifeStories";
 import LifeStorySheet from "./stories/LifeStorySheet";
+import WrittenText from "./WrittenText";
 import "./AboutStory.css";
 
 /* Pale sky tint for the page while About is on screen (see src/lib/page-tone.ts). */
@@ -46,13 +49,20 @@ const AboutStory = () => {
         </AnimatedSection>
         <AnimatedSection delay={0.08} className="about__text">
           <h2>{t("about.label")}</h2>
-          {INTRO.map((paragraph) => (
-            <p key={paragraph.en}>{pick(paragraph, lang)}</p>
-          ))}
+          {/* A new key per language, so switching writes the text again in the new one. */}
+          <WrittenText key={lang} paragraphs={INTRO.map((paragraph) => pick(paragraph, lang))} />
         </AnimatedSection>
       </div>
       <IdeaCards onOpen={setStory} />
-      <LifeStorySheet story={story} onOpen={setStory} onClose={() => setStory(null)} />
+      <LifeStorySheet
+        story={story}
+        onOpen={setStory}
+        onClose={() => setStory(null)}
+        onFinish={() => {
+          afterSheetCloses(() => glideTo("#projects"));
+          setStory(null);
+        }}
+      />
     </section>
   );
 };

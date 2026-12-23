@@ -29,9 +29,9 @@ const translations: Translations = {
     ru: ["Техник-программист", "Веб-разработчик", "Младший full-stack разработчик"],
   },
   "hero.value": {
-    en: "Anything is possible, most of it just takes longer than you think.",
-    lv: "Viss ir iespējams, vienkārši lielākā daļa prasa vairāk laika, nekā šķiet.",
-    ru: "Возможно всё, просто почти на всё уходит больше времени, чем кажется.",
+    en: "Most things look impossible until you have spent a few evenings on them.",
+    lv: "Vairums lietu šķiet neiespējamas, līdz esi tām veltījis dažus vakarus.",
+    ru: "Многое кажется невозможным, пока не потратишь на это несколько вечеров.",
   },
   "hero.viewProjects": { en: "View Projects", lv: "Skatīt projektus", ru: "Смотреть проекты" },
   "hero.scrollPrompt": { en: "Scroll to explore", lv: "Ritini, lai apskatītu", ru: "Листайте дальше" },
@@ -264,7 +264,15 @@ const translations: Translations = {
 
   // Stories
   "stories.heading": { en: "Limitless ideas", lv: "Neierobežotas idejas", ru: "Безграничные идеи" },
-  "stories.hint": { en: "Tap a card to open its story", lv: "Pieskaries kartītei, lai atvērtu stāstu", ru: "Нажмите на карточку, чтобы открыть историю" },
+  "stories.line": {
+    en: "If you can imagine it, you can make it, even if it takes a while.",
+    lv: "Ja vari to iztēloties, tu vari to izveidot, pat ja tas prasa laiku.",
+    ru: "Если можешь это представить, сможешь и сделать, даже если на это уйдёт время.",
+  },
+  "stories.open": { en: "Open the story", lv: "Atvērt stāstu", ru: "Открыть историю" },
+  "stories.readOn": { en: "Read on", lv: "Lasīt tālāk", ru: "Читать дальше" },
+  "stories.toProjects": { en: "On to the projects", lv: "Tālāk uz projektiem", ru: "Дальше к проектам" },
+  "stories.toSkills": { en: "On to the skills", lv: "Tālāk uz prasmēm", ru: "Дальше к навыкам" },
   "stories.openProject": { en: "Watch and read the story", lv: "Skatīties un lasīt stāstu", ru: "Смотреть и читать историю" },
   "stories.close": { en: "Close story", lv: "Aizvērt stāstu", ru: "Закрыть историю" },
   "stories.next": { en: "Next page", lv: "Nākamā lapa", ru: "Следующая страница" },

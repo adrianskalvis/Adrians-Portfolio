@@ -132,64 +132,6 @@
   outline-offset: 6px;
 }
 
-/* Expand arrows mark the whole frame as "open bigger". With a mouse, hovering anywhere on
-   the frame slides out "Watch and read the story"; touch screens keep the round icon. */
-.project-shard__expand.glass-icon-button {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: auto;
-  min-width: 40px;
-  height: 40px;
-  padding: 0 11px;
-  border-radius: 999px;
-  color: #fff;
-  pointer-events: none;
-}
-
-/* A soft shadow keeps the white arrows readable on the pale Swipegami and KiberDrošs frames. */
-.project-shard__expand.glass-icon-button svg {
-  flex: none;
-  width: 17px;
-  height: 17px;
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35));
-}
-
-.project-shard__expand-label {
-  position: relative;
-  z-index: 5;
-  max-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  opacity: 0;
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
-  transition:
-    max-width 450ms cubic-bezier(0.16, 1, 0.3, 1),
-    margin-left 450ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 250ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .project-shard__frame:hover .project-shard__expand-label {
-    max-width: 12rem;
-    margin-left: 8px;
-    opacity: 1;
-  }
-}
-
-.project-shard__frame:focus-visible .project-shard__expand-label {
-  max-width: 12rem;
-  margin-left: 8px;
-  opacity: 1;
-}
-
 .project-shard__blurb {
   max-width: 28rem;
   margin: 18px 0 0;

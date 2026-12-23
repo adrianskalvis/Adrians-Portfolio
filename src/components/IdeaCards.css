@@ -4,7 +4,7 @@
   --edge: 24px;
   --gap: 18px;
   /* One card per screen on phones, as large as fits between the heading and the text. */
-  --card: min(76vw, calc((100svh - 284px) * 0.75));
+  --card: min(76vw, calc((100svh - 316px) * 0.75));
   margin-top: 40px;
 }
 
@@ -32,7 +32,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 2px 24px;
+  gap: 4px 24px;
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
@@ -48,9 +48,15 @@
 }
 
 .ideas__head p {
+  max-width: 34rem;
   margin: 0;
-  color: hsl(var(--foreground) / 0.62);
-  font-size: 0.88rem;
+  color: hsl(var(--foreground) / 0.72);
+  font-family: var(--font-text);
+  font-size: 1.08rem;
+  font-style: italic;
+  font-weight: var(--weight-text);
+  line-height: 1.35;
+  text-wrap: balance;
 }
 
 .ideas__row {
@@ -72,6 +78,8 @@
 .ideas__row > li {
   position: relative;
   flex: 0 0 var(--card);
+  /* The text may be wider than its card and must not stretch it. */
+  min-width: 0;
 }
 
 /* Each loose card keeps its own layer, so turning it does not redraw photo and shadow. */
@@ -79,7 +87,11 @@
   will-change: transform;
 }
 
-/* Reduced motion: a plain row to swipe through. */
+/* Reduced motion and very low screens: a plain row to swipe through. */
+.ideas:not(.ideas--moving) {
+  --card: min(68vw, 250px);
+}
+
 .ideas:not(.ideas--moving) .ideas__row {
   overflow-x: auto;
   scroll-padding-inline: var(--edge);
@@ -126,27 +138,27 @@
   transform: scale(1.04);
 }
 
-/* The same round badge the project videos use, so "this opens" looks alike everywhere. */
-.story-card__expand.glass-icon-button {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  color: #fff;
-  pointer-events: none;
-}
-
-.story-card__expand.glass-icon-button svg {
-  width: 16px;
-  height: 16px;
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.4));
-}
-
 .story-card__text {
   display: block;
+}
+
+/* Narrow phones need a third row for the line under the heading. */
+@media (max-width: 374px) {
+  .ideas--moving {
+    --card: min(76vw, calc((100svh - 352px) * 0.75));
+  }
+}
+
+/* On phones only the middle card shows its text, so the text may be wider than a narrow card. */
+@media (max-width: 767px) {
+  .ideas--moving .story-card__text {
+    width: 78vw;
+    margin-left: calc((var(--card) - 78vw) / 2);
+  }
+
+  .ideas--moving .story-card__teaser {
+    min-height: 3em;
+  }
 }
 
 .story-card__name {
@@ -167,7 +179,7 @@
 
 .story-card__teaser {
   display: block;
-  min-height: 3em;
+  min-height: 4.5em;
   margin-top: 5px;
   color: hsl(var(--foreground) / 0.68);
   font-size: 0.9rem;
@@ -185,7 +197,7 @@
     --edge: 48px;
     --gap: 24px;
     /* The dock covers the bottom 130px of the screen from this width on. */
-    --card: min(44vw, calc((100svh - 400px) * 0.75));
+    --card: min(44vw, calc((100svh - 430px) * 0.75));
   }
 
   .ideas--moving .ideas__stage {

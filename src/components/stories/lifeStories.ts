@@ -24,6 +24,8 @@ export type StoryPage = {
   title: Copy;
   body?: Copy;
   link?: StoryLink;
+  /** Final standings, first place first. `ours` marks our own team. */
+  results?: { heading: Copy; rows: { team: string; school: Copy; ours?: boolean }[] };
   credit?: Copy;
   media: StoryMedia;
 };
@@ -72,9 +74,9 @@ export const lifeStories: LifeStory[] = [
     id: "cyprus",
     name: { en: "Cyprus", lv: "Kipra", ru: "Кипр" },
     teaser: {
-      en: "A month abroad, a lab I never expected to work in, and quite a few cats.",
-      lv: "Mēnesis ārzemēs, laboratorija, kurā nebiju gaidījis strādāt, un diezgan daudz kaķu.",
-      ru: "Месяц за границей, лаборатория, в которой я не ожидал работать, и довольно много кошек.",
+      en: "A month abroad, a lab I never expected to work in, and one very photogenic cat.",
+      lv: "Mēnesis ārzemēs, laboratorija, kurā nebiju gaidījis strādāt, un viens ļoti fotogēnisks kaķis.",
+      ru: "Месяц за границей, лаборатория, в которой я не ожидал работать, и один очень фотогеничный кот.",
     },
     cover: flight,
     pages: [
@@ -96,9 +98,9 @@ export const lifeStories: LifeStory[] = [
           kind: "clip",
           src: "/stories/cyprus-open.mp4",
           still: storyPhoto("cyprus-open", 720, 1280, {
-            en: "Sunrise behind the wing, seen from the plane window",
-            lv: "Saullēkts aiz lidmašīnas spārna, skats pa logu",
-            ru: "Рассвет за крылом самолёта, вид из окна",
+            en: "An orange line of sunrise over the dark wing, seen from the plane",
+            lv: "Oranža saullēkta josla virs tumšā spārna, skats no lidmašīnas",
+            ru: "Оранжевая полоса рассвета над тёмным крылом, вид из самолёта",
           }),
         },
       },
@@ -134,15 +136,15 @@ export const lifeStories: LifeStory[] = [
               lv: "Melns kaķis guļ uz muguras uz koka galda un skatās kamerā",
               ru: "Чёрный кот лежит на спине на деревянном столе и смотрит в камеру",
             }),
-            storyPhoto("cyprus-cat-close", 1050, 1400, {
-              en: "Close portrait of the same black cat with yellow eyes",
-              lv: "Tā paša melnā kaķa portrets tuvplānā ar dzeltenām acīm",
-              ru: "Портрет того же чёрного кота с жёлтыми глазами крупным планом",
+            storyPhoto("cyprus-sunset", 1050, 1400, {
+              en: "The sun going down behind a terrace with wooden chairs",
+              lv: "Saule riet aiz terases ar koka krēsliem",
+              ru: "Солнце садится за террасой с деревянными креслами",
             }),
-            storyPhoto("cyprus-waterfall", 1050, 1400, {
-              en: "A waterfall running down a rock face into a pool with tree roots",
-              lv: "Ūdenskritums, kas pa klinti ietek dīķī ar koku saknēm",
-              ru: "Водопад, стекающий по скале в водоём с корнями деревьев",
+            storyPhoto("cyprus-roofs", 1050, 1400, {
+              en: "Red roofs, the harbour and a white sail on the blue sea",
+              lv: "Sarkani jumti, osta un balta bura zilā jūrā",
+              ru: "Красные крыши, порт и белый парус на синем море",
             }),
           ],
         },
@@ -193,9 +195,9 @@ export const lifeStories: LifeStory[] = [
           ru: "Год, когда Vāģi II стали третьими",
         },
         body: {
-          en: "Saules kauss means Sun Cup, and it is a competition in Riga where school teams race small cars that run only on the light that falls on them. We called ours Vāģi II and gave it a honeycomb frame, because every gram you take off is a gram the motor doesn't have to pull. There were 32 teams that year, and we finished third overall.",
-          lv: "Saules kauss ir sacensības Rīgā, kurās skolēnu komandas brauc ar maziem auto, ko darbina tikai gaisma. Savējo nosaucām par Vāģi II un rāmi taisījām šūnu rakstā, jo katrs noņemtais grams ir grams, kas motoram vairs nav jāvelk. Tajā gadā bija 32 komandas, un kopvērtējumā mēs palikām trešie.",
-          ru: "Saules kauss переводится как Кубок солнца, и это соревнования в Риге, где школьные команды гоняют маленькие машины, которые едут только от света. Свою мы назвали Vāģi II и сделали ей раму в виде сот, потому что каждый снятый грамм мотору больше не нужно тянуть. В том году было 32 команды, и в общем зачёте мы стали третьими.",
+          en: "Saules kauss means Sun Cup, and it is held in Riga by the Institute of Solid State Physics of the University of Latvia. School teams race small cars there that run only on the light that falls on them. We called ours Vāģi II and gave it a honeycomb frame, because every gram you take off is a gram the motor doesn't have to pull, and in the end we came third out of 32 teams.",
+          lv: "Saules kausu Rīgā rīko Latvijas Universitātes Cietvielu fizikas institūts, un tajā skolēnu komandas brauc ar maziem auto, ko darbina tikai gaisma. Savējo nosaucām par Vāģi II un rāmi taisījām šūnu rakstā, jo katrs noņemtais grams ir grams, kas motoram vairs nav jāvelk, un beigās 32 komandu konkurencē palikām trešie.",
+          ru: "Saules kauss переводится как Кубок солнца, и проводит его в Риге Институт физики твёрдого тела Латвийского университета. Школьные команды гоняют там маленькие машины, которые едут только от света. Свою мы назвали Vāģi II и сделали ей раму в виде сот, потому что каждый снятый грамм мотору больше не нужно тянуть, и в итоге мы стали третьими из 32 команд.",
         },
         media: {
           kind: "pair",
@@ -219,13 +221,35 @@ export const lifeStories: LifeStory[] = [
           ru: "Так выглядит сам день соревнований",
         },
         body: {
-          en: "The organisers filmed the whole day in 2024, and their video shows the atmosphere better than I could describe it. Besides the racing, every team also hands in a sketch and a video and takes a knowledge test, so a fast car on its own isn't enough to win.",
-          lv: "2024. gadā organizatori nofilmēja visu dienu, un viņu video parāda noskaņu labāk, nekā es to varētu aprakstīt. Bez braucieniem komandas iesniedz arī skici un video un pilda zināšanu testu, tāpēc ar ātru auto vien uzvarai nepietiek.",
-          ru: "В 2024 году организаторы сняли весь день, и их видео передаёт атмосферу лучше, чем я смог бы описать. Кроме заездов, каждая команда сдаёт эскиз и видео и пишет тест на знания, поэтому одной быстрой машины для победы мало.",
+          en: "On 25 May 2024 there wasn't a single cloud in the sky, so everything happened outside, and the institute filmed the whole day. The final score adds up the sketch and the video you send in, the racing and a knowledge test, so a fast car on its own isn't enough to win.",
+          lv: "2024. gada 25. maijā debesīs nebija neviena mākoņa, tāpēc viss notika ārā, un institūts nofilmēja visu dienu. Gala vērtējumā saskaita iesūtīto skici un video, braucienus un zināšanu testu, tāpēc ar ātru auto vien uzvarai nepietiek.",
+          ru: "25 мая 2024 года на небе не было ни облачка, поэтому всё проходило на улице, а институт снял весь день. В итоговой оценке складываются присланные эскиз и видео, заезды и тест на знания, поэтому одной быстрой машины для победы мало.",
+        },
+        results: {
+          heading: { en: "Overall result, 32 teams", lv: "Kopvērtējums, 32 komandas", ru: "Общий зачёт, 32 команды" },
+          rows: [
+            {
+              team: "Tukšie termosi",
+              school: { en: "Riga State Gymnasium No. 3", lv: "Rīgas Valsts 3. ģimnāzija", ru: "Рижская гос. гимназия № 3" },
+            },
+            {
+              team: "Sava ceļa braucēji",
+              school: { en: "Riga State Gymnasium No. 1", lv: "Rīgas Valsts 1. ģimnāzija", ru: "Рижская гос. гимназия № 1" },
+            },
+            {
+              team: "Vāģi V2",
+              school: {
+                en: "That's us, Cēsis Children and Youth Centre",
+                lv: "Tie esam mēs, Cēsu Bērnu un jauniešu centrs",
+                ru: "Это мы, Цесисский детско-юношеский центр",
+              },
+              ours: true,
+            },
+          ],
         },
         link: {
-          href: "https://www.cfi.lu.lv/en/solarcup2024/",
-          label: { en: "About the 2024 cup", lv: "Par 2024. gada kausu", ru: "О кубке 2024 года" },
+          href: "https://www.cfi.lu.lv/sauleskauss2024/",
+          label: { en: "Results on the institute's page", lv: "Rezultāti institūta lapā", ru: "Результаты на странице института" },
         },
         media: {
           kind: "youtube",
@@ -268,10 +292,10 @@ export const lifeStories: LifeStory[] = [
               year: "2025",
               name: "Vāģi III",
               id: "LNlfpTIBhVo",
-              still: storyPhoto("solar-film-2025", 1280, 720, {
-                en: "Title card of the 2025 film, Adrian drawn in the style of a video game cover",
-                lv: "2025. gada video titulkadrs, Adrians uzzīmēts videospēles vāka stilā",
-                ru: "Заставка видео 2025 года, Адриан нарисован в стиле обложки видеоигры",
+              still: storyPhoto("solar-film-2025", 1280, 675, {
+                en: "Drawing the body of Vāģi III on a computer, with an earlier car on the desk",
+                lv: "Vāģi III korpusa zīmēšana datorā, uz galda iepriekšējais auto",
+                ru: "Корпус Vāģi III рисуют на компьютере, на столе стоит прошлая машина",
               }),
               body: {
                 en: "We wanted this one to be so light that it would almost fly. The first body came out of the 3D printer in one piece and we knew straight away that it was too heavy, and even as two hollow halves it was still too heavy. In the end we made the whole thing out of foam, because that was the lightest material we could find, and since we shaped it for as little air resistance as possible it came out looking a lot like a banana.",
@@ -284,9 +308,9 @@ export const lifeStories: LifeStory[] = [
               name: "Vāģi II",
               id: "7cYKC6mGf1s",
               still: storyPhoto("solar-film-2024", 1280, 720, {
-                en: "Adrian explaining the 3D printers in the 2024 film",
-                lv: "Adrians 2024. gada video stāsta par 3D printeriem",
-                ru: "Адриан рассказывает о 3D-принтерах в видео 2024 года",
+                en: "Adrian beside the 3D printers in the 2024 film",
+                lv: "Adrians pie 3D printeriem 2024. gada video",
+                ru: "Адриан у 3D-принтеров в видео 2024 года",
               }),
               body: {
                 en: "This is our own film from the honeycomb year, about how we first drew the parts on a computer, then printed and cut them, and then tested them until there was a real car standing on the table.",

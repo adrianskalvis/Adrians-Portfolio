@@ -27,7 +27,7 @@ describe("AboutStory", () => {
 
   it("opens a story from its card and closes it again", async () => {
     renderAbout();
-    const dialog = await openStory(/quite a few cats/i, "Cyprus");
+    const dialog = await openStory(/photogenic cat/i, "Cyprus");
     expect(within(dialog).getByRole("heading", { name: /working in a lab in Cyprus/i })).toBeInTheDocument();
 
     fireEvent.click(within(dialog).getByRole("button", { name: /close story/i }));
@@ -47,7 +47,7 @@ describe("AboutStory", () => {
 
   it("closes only the photo when Escape is pressed over an opened print", async () => {
     renderAbout();
-    const sheet = await openStory(/quite a few cats/i, "Cyprus");
+    const sheet = await openStory(/photogenic cat/i, "Cyprus");
     fireEvent.click(sheet.querySelector(".collage__print")!);
     await waitFor(() => expect(document.querySelectorAll("dialog")).toHaveLength(2));
 
@@ -59,7 +59,7 @@ describe("AboutStory", () => {
 
   it("releases the page scroll when Back closes a story with a photo open over it", async () => {
     renderAbout();
-    const sheet = await openStory(/quite a few cats/i, "Cyprus");
+    const sheet = await openStory(/photogenic cat/i, "Cyprus");
     fireEvent.click(sheet.querySelector(".collage__print")!);
     await waitFor(() => expect(document.querySelectorAll("dialog")).toHaveLength(2));
     expect(document.documentElement.style.overflow).toBe("hidden");
@@ -86,5 +86,53 @@ describe("AboutStory", () => {
     expect(dialog.querySelector("iframe")).toBeNull();
     fireEvent.click(within(dialog.querySelector<HTMLElement>(".life-page--films")!).getByRole("button", { name: /play the film/i }));
     expect(dialog.querySelector("iframe")?.getAttribute("src")).toContain("youtube-nocookie.com/embed/LNlfpTIBhVo");
+  });
+
+  it("never runs two films at once", async () => {
+    renderAbout();
+    const dialog = await openStory(/nothing but light/i, "Solar cars");
+    const play = (page: string) =>
+      fireEvent.click(within(dialog.querySelector<HTMLElement>(page)!).getByRole("button", { name: /play the film/i }));
+
+    play(".life-page--wide");
+    play(".life-page--films");
+
+    const frames = [...dialog.querySelectorAll("iframe")];
+    expect(frames).toHaveLength(1);
+    expect(frames[0].getAttribute("src")).toContain("KdfHkkCwQkc");
+  });
+
+  it("lists the official 2024 result with our team third", async () => {
+    renderAbout();
+    const dialog = await openStory(/nothing but light/i, "Solar cars");
+    const rows = [...dialog.querySelectorAll(".story-results li")];
+    expect(rows).toHaveLength(3);
+    expect(rows[2]).toHaveClass("is-ours");
+    expect(rows[2]).toHaveTextContent("Vāģi V2");
+    expect(within(dialog).getByRole("link", { name: /institute's page/i })).toHaveAttribute(
+      "href",
+      "https://www.cfi.lu.lv/sauleskauss2024/",
+    );
+  });
+
+  it("leads on to the projects after the last story instead of starting over", async () => {
+    renderAbout();
+    const dialog = await openStory(/public speaking/i, "On stage");
+    // jsdom has no layout, so the page is reported by hand: the last of three.
+    const track = dialog.querySelector<HTMLElement>(".life-pages")!;
+    Object.defineProperty(track, "clientWidth", { value: 100 });
+    track.scrollLeft = 200;
+    fireEvent.scroll(track);
+
+    fireEvent.click(await within(dialog).findByRole("button", { name: "On to the projects" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("keeps the whole introduction readable while it is being written", () => {
+    renderAbout();
+    expect(document.querySelector(".written")).toHaveTextContent(
+      "I'm super curious, and sometimes I just want to explore the whole world at once.",
+    );
   });
 });
