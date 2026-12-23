@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { lockScroll } from "@/lib/scroll-lock";
 import "./ImageViewer.css";
 
 export interface ViewerImage {
@@ -25,19 +26,13 @@ const ImageDialog = ({ image, onClose }: { image: ViewerImage; onClose: () => vo
     if (!dialog) return;
 
     const trigger = document.activeElement;
-    const root = document.documentElement;
-    const previousOverflow = root.style.overflow;
-    const previousGutter = root.style.scrollbarGutter;
-    // Keep the page width and scroll position stable while the modal is open.
-    root.style.scrollbarGutter = "stable";
-    root.style.overflow = "hidden";
+    const releaseScroll = lockScroll();
     dialog.showModal();
     closeRef.current?.focus({ preventScroll: true });
 
     return () => {
       dialog.close();
-      root.style.overflow = previousOverflow;
-      root.style.scrollbarGutter = previousGutter;
+      releaseScroll();
       if (trigger instanceof HTMLElement && trigger.isConnected) {
         trigger.focus({ preventScroll: true });
       }

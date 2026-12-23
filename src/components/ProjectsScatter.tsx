@@ -1,23 +1,24 @@
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionStyle } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform, type MotionStyle } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { clearTone, setTone, type Tone } from "@/lib/page-tone";
+import { usePageTone } from "@/hooks/use-page-tone";
+import type { Tone } from "@/lib/page-tone";
 import Drift from "./Drift";
 import ProjectVideo from "./ProjectVideo";
-import VideoViewer, { type ViewerVideo } from "./VideoViewer";
+import ProjectStorySheet, { type OpenProject } from "./stories/ProjectStorySheet";
+import { projectStories, type ProjectKey } from "./stories/projectStories";
 import "./ProjectsScatter.css";
 
 type Project = {
-  key: string;
+  key: ProjectKey;
   title: string;
   blurb: string;
   /** 720p vertical ad and a still from it, in public/project-videos. */
   video: string;
   poster: string;
-  link?: { href: string; label: string };
-  status?: string;
+  link: { href: string; label: string };
   /** Page tint while this project is in the middle of the screen, taken from its screenshot. */
   tone: Tone;
 };
@@ -25,7 +26,7 @@ type Project = {
 /* Each project tints the page towards its own colours, the same way About tints it sky blue.
    Swipegami stays close to white: a faint warm beige like the paper in its ad. Peach and
    pink tints were both rejected. */
-const TONES: Record<string, Tone> = {
+const TONES: Record<ProjectKey, Tone> = {
   swipeagami: { light: [38, 34, 96], dark: [34, 10, 12] },
   "mini-game": { light: [100, 48, 91], dark: [118, 24, 13] },
   kiberdross: { light: [40, 58, 91.5], dark: [36, 24, 13.5] },
@@ -36,20 +37,6 @@ const media = (name: string) => ({
   video: `/project-videos/${name}.mp4`,
   poster: `/project-videos/${name}-poster.jpg`,
 });
-
-/* 0 when the project is half a screen away from the centre line, 1 when it sits on it. */
-const usePageTone = (ref: React.RefObject<HTMLElement>, id: string, tone: Tone) => {
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const amount = useTransform(scrollYProgress, (p) => {
-    const v = Math.max(0, 1 - Math.abs(p - 0.5) / 0.36);
-    return v * v * (3 - 2 * v);
-  });
-  useMotionValueEvent(amount, "change", (v) => setTone(id, tone, v));
-  useEffect(() => {
-    setTone(id, tone, amount.get());
-    return () => clearTone(id);
-  }, [id, tone, amount]);
-};
 
 /* Phones show one project at a time, so each card lingers briefly as it arrives.
    Progress runs from the card's top at 32% of the screen to 6% above it; the card is slowest
@@ -78,12 +65,13 @@ type ShardProps = {
   project: Project;
   index: number;
   tilt: number;
-  videoOpen: boolean;
-  onPlay: (video: ViewerVideo) => void;
+  storyOpen: boolean;
+  onOpen: (project: OpenProject) => void;
 };
 
-/* The frame opens the ad and the link opens the live project, so they are separate controls. */
-const Shard = ({ project, index, tilt, videoOpen, onPlay }: ShardProps) => {
+/* The frame opens the project's story page and the link opens the live project, so they are
+   separate controls. */
+const Shard = ({ project, index, tilt, storyOpen, onOpen }: ShardProps) => {
   const slotRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   usePageTone(cardRef, `project-${project.key}`, project.tone);
@@ -95,22 +83,19 @@ const Shard = ({ project, index, tilt, videoOpen, onPlay }: ShardProps) => {
           <p className="project-shard__name">
             <span className="project-shard__numeral">{NUMERALS[index]}</span>
             <span>{project.title}</span>
-            {project.status && <span className="project-shard__status">{project.status}</span>}
           </p>
           <ProjectVideo
             src={project.video}
             poster={project.poster}
             title={project.title}
-            suspended={videoOpen}
-            onOpen={() => onPlay({ src: project.video, poster: project.poster, title: project.title })}
+            suspended={storyOpen}
+            onOpen={() => onOpen({ ...project, story: projectStories[project.key] })}
           />
           <p className="project-shard__blurb">{project.blurb}</p>
-          {project.link && (
-            <a className="project-shard__more" href={project.link.href} target="_blank" rel="noopener noreferrer">
-              {project.link.label}
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
-          )}
+          <a className="project-shard__more" href={project.link.href} target="_blank" rel="noopener noreferrer">
+            {project.link.label}
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
         </div>
       </Drift>
     </motion.div>
@@ -120,7 +105,7 @@ const Shard = ({ project, index, tilt, videoOpen, onPlay }: ShardProps) => {
 const ProjectsScatter = () => {
   const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
-  const [openVideo, setOpenVideo] = useState<ViewerVideo | null>(null);
+  const [openProject, setOpenProject] = useState<OpenProject | null>(null);
   const reduceMotion = useReducedMotion() ?? false;
   const wide = useMediaQuery("(min-width: 1024px)");
 
@@ -155,7 +140,7 @@ const ProjectsScatter = () => {
       title: "KiberDrošs",
       blurb: firstSentence(String(t("projects.kiberdrossDesc"))),
       ...media("kiberdross"),
-      status: String(t("projects.workInProgress")),
+      link: { href: "https://kiberdross.com/", label: String(t("projects.viewSite")) },
     },
     {
       key: "mini-game",
@@ -180,17 +165,17 @@ const ProjectsScatter = () => {
         <div className="projects-columns">
           <motion.div className="projects-col projects-col--left" style={parallax ? { y: leftY } : undefined}>
             {left.map(({ p, i }) => (
-              <Shard key={p.key} project={p} index={i} tilt={-2.5} videoOpen={openVideo !== null} onPlay={setOpenVideo} />
+              <Shard key={p.key} project={p} index={i} tilt={-2.5} storyOpen={openProject !== null} onOpen={setOpenProject} />
             ))}
           </motion.div>
           <motion.div className="projects-col projects-col--right" style={parallax ? { y: rightY } : undefined}>
             {right.map(({ p, i }) => (
-              <Shard key={p.key} project={p} index={i} tilt={2.5} videoOpen={openVideo !== null} onPlay={setOpenVideo} />
+              <Shard key={p.key} project={p} index={i} tilt={2.5} storyOpen={openProject !== null} onOpen={setOpenProject} />
             ))}
           </motion.div>
         </div>
       </div>
-      <VideoViewer video={openVideo} onClose={() => setOpenVideo(null)} />
+      <ProjectStorySheet project={openProject} onClose={() => setOpenProject(null)} />
     </section>
   );
 };

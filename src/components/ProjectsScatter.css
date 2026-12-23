@@ -78,11 +78,6 @@
   line-height: 1;
 }
 
-.project-shard__status {
-  color: hsl(var(--accent-foreground));
-  font-weight: 500;
-}
-
 /* The ads are 9:16. The frame stays under three quarters of the screen height,
    so the name above it and the blurb below it fit in view with it. */
 .project-shard__frame {
@@ -138,7 +133,7 @@
 }
 
 /* Expand arrows mark the whole frame as "open bigger". With a mouse, hovering anywhere on
-   the frame slides out "Watch with sound"; touch screens keep the round icon. */
+   the frame slides out "Watch and read the story"; touch screens keep the round icon. */
 .project-shard__expand.glass-icon-button {
   position: absolute;
   right: 14px;

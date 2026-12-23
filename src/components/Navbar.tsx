@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Dock, DockItem, DockIcon, DockLabel } from "@/components/ui/dock";
 import { useLanguage, type Lang } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
+import { glideTo } from "@/lib/smooth-scroll";
 import { ThemeSwitcher } from "@/components/ui/apple-liquid-glass-switcher";
 
 const Navbar = () => {
@@ -107,24 +108,8 @@ const Navbar = () => {
             return;
         }
 
-        if (href === "#contact") {
-            const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                ? "auto"
-                : "smooth";
-
-            window.requestAnimationFrame(() => {
-                window.scrollTo({
-                    top: document.documentElement.scrollHeight,
-                    behavior,
-                });
-            });
-            return;
-        }
-
-        const el = document.querySelector(href);
-        if (el) {
-            el.scrollIntoView({ behavior: "smooth" });
-        }
+        // The open menu locks page scrolling; wait until React has closed it.
+        window.requestAnimationFrame(() => glideTo(href));
     };
 
     return (

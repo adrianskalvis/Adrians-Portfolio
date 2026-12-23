@@ -17,7 +17,7 @@
     --radius: 0.75rem;
     --sky-light: 205 80% 96%;
     --sky-dark: 210 60% 40%;
-    --font-display: "Instrument Serif", serif;
+    --font-display: "Newsreader", Georgia, "Times New Roman", serif;
     --font-body: "Inter", system-ui, sans-serif;
     --font-text: "Newsreader", Georgia, "Times New Roman", serif;
     --shadow-soft: 0 2px 20px -4px hsl(205 92% 80% / 0.1);
@@ -72,15 +72,17 @@
   }
 
   h1 {
-    font-size: 64px;
+    font-size: 62px;
     font-weight: 400;
     line-height: 1.1;
+    letter-spacing: -0.02em;
   }
 
   h2 {
-    font-size: 36px;
+    font-size: 34px;
     font-weight: 400;
     line-height: 1.2;
+    letter-spacing: -0.01em;
   }
 
   h1,

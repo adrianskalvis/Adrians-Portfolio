@@ -29,9 +29,9 @@ const translations: Translations = {
     ru: ["Техник-программист", "Веб-разработчик", "Младший full-stack разработчик"],
   },
   "hero.value": {
-    en: "I turn ideas into things you can click, swipe and play.",
-    lv: "Es pārvēršu idejas lietās, kuras var klikšķināt, pārvilkt un spēlēt.",
-    ru: "Я превращаю идеи в то, что можно нажимать, листать и проходить.",
+    en: "Picture it first. The rest is patience.",
+    lv: "Vispirms to iztēlojies. Pārējais ir pacietība.",
+    ru: "Сначала представь это. Остальное дело терпения.",
   },
   "hero.viewProjects": { en: "View Projects", lv: "Skatīt projektus", ru: "Смотреть проекты" },
   "hero.scrollPrompt": { en: "Scroll to explore", lv: "Ritini, lai apskatītu", ru: "Листайте дальше" },
@@ -238,7 +238,7 @@ const translations: Translations = {
     lv: "Kiberdrošības mācību platforma Latvijas iedzīvotājiem. Interaktīvas nodarbības un praktiski scenāriji palīdz atpazīt draudus internetā un mācīties pieņemt drošākus lēmumus.",
     ru: "Обучающая платформа по кибербезопасности для жителей Латвии. Интерактивные уроки и практические сценарии помогают распознавать угрозы в интернете и учиться принимать безопасные решения.",
   },
-  "projects.workInProgress": { en: "Work in Progress", lv: "Izstrādes procesā", ru: "В разработке" },
+  "projects.viewSite": { en: "Visit site", lv: "Apmeklēt vietni", ru: "Открыть сайт" },
   "projects.viewPreview": { en: "View preview", lv: "Skatīt priekšskatījumu", ru: "Смотреть превью" },
   "projects.kiberdrossChallenge": {
     en: "Make everyday online safety easier to practise in Latvian.",
@@ -255,12 +255,24 @@ const translations: Translations = {
     lv: "Darbojošs mācību process, ko turpinu izstrādāt un pilnveidot.",
     ru: "Работающий учебный процесс, который я продолжаю развивать и дорабатывать.",
   },
+  "skills.firstPrompts": { en: "First prompts, August 2022", lv: "Pirmie vaicājumi, 2022. gada augusts", ru: "Первые запросы, август 2022" },
+  "skills.firstPromptsTrees": { en: "Red trees above the clouds, one of my first AI image sets", lv: "Sarkani koki virs mākoņiem, viena no manām pirmajām MI attēlu sērijām", ru: "Красные деревья над облаками, одна из моих первых серий ИИ-изображений" },
+  "skills.firstPromptsStorm": { en: "Lightning and storm clouds in black and white, one of my first AI image sets", lv: "Zibens un negaisa mākoņi melnbaltā, viena no manām pirmajām MI attēlu sērijām", ru: "Молнии и грозовые облака, чёрно-белая серия, одна из моих первых" },
   "skills.learning": { en: "Currently studying", lv: "Pašlaik apgūstu", ru: "Сейчас изучаю" },
 
   "projects.closePreview": { en: "Close image", lv: "Aizvērt attēlu", ru: "Закрыть изображение" },
-  "projects.playVideo": { en: "Play video with sound", lv: "Atskaņot video ar skaņu", ru: "Смотреть видео со звуком" },
-  "projects.closeVideo": { en: "Close video", lv: "Aizvērt video", ru: "Закрыть видео" },
-  "projects.watchWithSound": { en: "Watch with sound", lv: "Skatīties ar skaņu", ru: "Смотреть со звуком" },
+
+  // Stories
+  "stories.heading": { en: "Limitless ideas", lv: "Neierobežotas idejas", ru: "Безграничные идеи" },
+  "stories.hint": { en: "Four short stories. Tap one.", lv: "Četri īsi stāsti. Pieskaries kādam.", ru: "Четыре короткие истории. Выберите любую." },
+  "stories.open": { en: "Open the story", lv: "Atvērt stāstu", ru: "Открыть историю" },
+  "stories.openProject": { en: "Watch and read the story", lv: "Skatīties un lasīt stāstu", ru: "Смотреть и читать историю" },
+  "stories.close": { en: "Close story", lv: "Aizvērt stāstu", ru: "Закрыть историю" },
+  "stories.next": { en: "Next page", lv: "Nākamā lapa", ru: "Следующая страница" },
+  "stories.previous": { en: "Previous page", lv: "Iepriekšējā lapa", ru: "Предыдущая страница" },
+  "stories.playFilm": { en: "Play the film", lv: "Atskaņot filmu", ru: "Смотреть фильм" },
+  "stories.roll": { en: "Roll it", lv: "Met kauliņu", ru: "Бросить кубик" },
+  "stories.rolledSix": { en: "Six. Again?", lv: "Seši. Vēlreiz?", ru: "Шесть. Ещё раз?" },
 
   // Contact
   "contact.label": { en: "Get in touch", lv: "Sazināties", ru: "Связаться" },

@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useEffect, useState } from "react";
+import { glideTo } from "@/lib/smooth-scroll";
 import ScrollCue from "./ScrollCue";
 import HeroSky from "./hero/HeroSky";
 import "./HeroSection.css";
@@ -64,19 +65,7 @@ const HeroSection = () => {
   const handleSectionScroll = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     const target = e.currentTarget.getAttribute("href");
-    if (!target) return;
-
-    if (target === "#contact") {
-      window.scrollTo({
-        top: document.documentElement.scrollHeight,
-        behavior: shouldReduceMotion ? "auto" : "smooth",
-      });
-      return;
-    }
-
-    document.querySelector(target)?.scrollIntoView({
-      behavior: shouldReduceMotion ? "auto" : "smooth",
-    });
+    if (target) glideTo(target);
   };
 
   const typewriterPhrases = t("hero.typewriter") as string[];
@@ -100,7 +89,7 @@ const HeroSection = () => {
           className="max-w-4xl"
         >
           <h1
-            className="mb-6 text-[clamp(3rem,13.5vw,3.6rem)] leading-[1.04] md:text-[64px] md:leading-[1.1]"
+            className="mb-6 text-[clamp(2.4rem,11vw,3.1rem)] leading-[1.08] md:text-[62px] md:leading-[1.1]"
             aria-label={`${String(t("hero.greeting"))} ${typewriterPhrases[0]}`}
           >
             <span className="block">{t("hero.greeting")}</span>

@@ -17,7 +17,7 @@ describe("ProjectsScatter", () => {
     renderProjects();
 
     const section = document.getElementById("projects")!;
-    expect(within(section).getAllByRole("button", { name: /play video/i })).toHaveLength(4);
+    expect(within(section).getAllByRole("button", { name: /watch and read/i })).toHaveLength(4);
     expect(section).toHaveTextContent("Swipegami");
     expect(section).toHaveTextContent("Mini Game");
     expect(section).toHaveTextContent("KiberDrošs");
@@ -47,15 +47,15 @@ describe("ProjectsScatter", () => {
   it("invites a tap on the whole frame with an expand badge", () => {
     renderProjects();
 
-    const frame = screen.getByRole("button", { name: /Swipegami.*play video/i });
+    const frame = screen.getByRole("button", { name: /Swipegami.*watch and read/i });
     expect(frame.querySelector(".project-shard__expand svg.lucide-maximize2")).toBeInTheDocument();
-    expect(frame).toHaveTextContent("Watch with sound");
+    expect(frame).toHaveTextContent("Watch and read the story");
   });
 
   it("shows each ad as a muted live cover over a lazy poster", () => {
     renderProjects();
 
-    const frame = screen.getByRole("button", { name: /Swipegami.*play video/i });
+    const frame = screen.getByRole("button", { name: /Swipegami.*watch and read/i });
     const poster = frame.querySelector("img")!;
     const video = frame.querySelector("video")!;
     expect(poster).toHaveAttribute("src", "/project-videos/swipegami-poster.jpg");
@@ -71,12 +71,34 @@ describe("ProjectsScatter", () => {
 
     expect(screen.getByRole("link", { name: /view game/i })).toHaveAttribute("href", "https://adrianskalvis.github.io/minigame/");
     expect(screen.getByRole("link", { name: /visit blog/i })).toHaveAttribute("href", "https://window95.projekts.area.lv/");
+    expect(screen.getByRole("link", { name: /visit site/i })).toHaveAttribute("href", "https://kiberdross.com/");
   });
 
-  it("opens the full ad with sound when a frame is tapped and closes it again", async () => {
+  it("puts the story, its credit and the live link beside the video", async () => {
     renderProjects();
 
-    fireEvent.click(screen.getByRole("button", { name: /Mini Game.*play video/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Mini Game.*watch and read/i }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Mini Game" });
+    expect(within(dialog).getByRole("heading", { level: 2 })).toHaveTextContent("A small game that shows what code can do.");
+    expect(within(dialog).getByRole("link", { name: /teacher's game/i })).toHaveAttribute("href", "https://www.proti.lv/");
+    expect(within(dialog).getByRole("link", { name: /view game/i })).toHaveAttribute("href", "https://adrianskalvis.github.io/minigame/");
+  });
+
+  it("closes the story page when the visitor goes back", async () => {
+    renderProjects();
+    fireEvent.click(screen.getByRole("button", { name: /KiberDrošs.*watch and read/i }));
+    await screen.findByRole("dialog", { name: "KiberDrošs" });
+
+    act(() => window.history.back());
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("opens the ad with sound when a frame is tapped and closes it again", async () => {
+    renderProjects();
+
+    fireEvent.click(screen.getByRole("button", { name: /Mini Game.*watch and read/i }));
 
     const dialog = await screen.findByRole("dialog", { name: "Mini Game" });
     const video = dialog.querySelector("video")!;
@@ -85,7 +107,7 @@ describe("ProjectsScatter", () => {
     expect(video.muted).toBe(false);
 
     const pause = vi.spyOn(video, "pause");
-    fireEvent.click(within(dialog).getByRole("button", { name: /close video/i }));
+    fireEvent.click(within(dialog).getByRole("button", { name: /close story/i }));
     // Sound stops at once; the dialog itself fades out over 0.2 s.
     expect(pause).toHaveBeenCalled();
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -93,7 +115,7 @@ describe("ProjectsScatter", () => {
 
   it("stays open when a seek drag on the player ends over the backdrop", async () => {
     renderProjects();
-    fireEvent.click(screen.getByRole("button", { name: /Swipegami.*play video/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Swipegami.*watch and read/i }));
     const dialog = await screen.findByRole("dialog", { name: "Swipegami" });
 
     fireEvent.pointerDown(dialog.querySelector("video")!);
@@ -106,7 +128,7 @@ describe("ProjectsScatter", () => {
 
   it("closes when the backdrop itself is tapped", async () => {
     renderProjects();
-    fireEvent.click(screen.getByRole("button", { name: /Swipegami.*play video/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Swipegami.*watch and read/i }));
     const dialog = await screen.findByRole("dialog", { name: "Swipegami" });
 
     fireEvent.pointerDown(dialog);

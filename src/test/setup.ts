@@ -26,6 +26,13 @@ if (typeof globalThis.localStorage?.getItem !== "function") {
   Object.defineProperty(window, "localStorage", { configurable: true, value: memoryStorage });
 }
 
+/* jsdom does no layout, so nothing ever resizes. */
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 /* jsdom has no media playback or modal dialogs; these stand-ins keep the same contracts. */
 Object.defineProperty(HTMLMediaElement.prototype, "play", {
   configurable: true,

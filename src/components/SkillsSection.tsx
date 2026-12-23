@@ -1,4 +1,6 @@
+import { useState } from "react";
 import AnimatedSection from "./AnimatedSection";
+import ImageViewer, { type ViewerImage } from "./ImageViewer";
 import { useLanguage } from "@/contexts/LanguageContext";
 import ScrollCue from "./ScrollCue";
 import "./SkillsSection.css";
@@ -15,6 +17,13 @@ const names = (...list: string[]): Skill[] => list.map((name) => ({ name }));
    over a dotted blue rule, with open space instead of boxed cards. */
 const SkillsSection = () => {
   const { t } = useLanguage();
+  const [image, setImage] = useState<ViewerImage | null>(null);
+
+  /* Two image sets from 7 August 2022, the first experiments with AI. */
+  const firstPrompts: ViewerImage[] = [
+    { src: "/stories/ai-2022-trees.webp", alt: String(t("skills.firstPromptsTrees")) },
+    { src: "/stories/ai-2022-storm.webp", alt: String(t("skills.firstPromptsStorm")) },
+  ];
 
   const skillGroups: SkillGroup[] = [
     {
@@ -36,7 +45,7 @@ const SkillsSection = () => {
       skills: [
         { name: "Claude", note: "Code · Duet · Cowork" },
         { name: "ChatGPT", note: "Chat · Codex" },
-        ...names("Higgsfield", "Gemini", "Suno", "ElevenLabs"),
+        ...names("Higgsfield", "Gemini", "Nano Banana", "Suno", "ElevenLabs"),
       ],
     },
   ];
@@ -79,6 +88,16 @@ const SkillsSection = () => {
                   </li>
                 ))}
               </ul>
+              {group.key === "ai" && (
+                <div className="first-prompts">
+                  <p>{t("skills.firstPrompts")}</p>
+                  {firstPrompts.map((item) => (
+                    <button key={item.src} type="button" aria-haspopup="dialog" onClick={() => setImage(item)}>
+                      <img src={item.src} alt={item.alt} width={900} height={895} loading="lazy" decoding="async" />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </AnimatedSection>
         ))}
@@ -90,6 +109,7 @@ const SkillsSection = () => {
           <ScrollCue className="skills-scroll-cue__icon" />
         </div>
       </AnimatedSection>
+      <ImageViewer image={image} onClose={() => setImage(null)} />
     </section>
   );
 };

@@ -6,7 +6,7 @@
   --fg: hsl(215 25% 15%);
   --muted: hsl(215 12% 38%);
   --accent: hsl(205 92% 40%);
-  --font-display: "Instrument Serif", serif;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
   --font-text: "Newsreader", Georgia, "Times New Roman", serif;
   --font-ui: "Inter", system-ui, sans-serif;
 }
